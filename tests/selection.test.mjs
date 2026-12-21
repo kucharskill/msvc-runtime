@@ -48,6 +48,21 @@ test("main help preserves the compiler version patterns and lists each tool once
   }
 });
 
+test("help lists Professional libraries and download commands only for matching targets", () => {
+  const main = usage();
+  for (const [version, arch] of variants) {
+    const id = version + arch;
+    const selected = toolsetHelp(parse([id, "--help"]).spec);
+    for (const name of ["DIA SDK", "ATL", "MFC"]) {
+      assert.ok(main.includes(name));
+      assert.equal(selected.includes(name), version === "v110");
+    }
+    const command = id + " --reinstall info";
+    assert.equal(main.includes(command), version === "v110");
+    assert.deepEqual(selected.match(/v\d+x\d+ --reinstall info/g) ?? [], version === "v110" ? [command] : []);
+  }
+});
+
 test("toolset help describes the selected architecture and preserves native help flags", () => {
   for (const [version, arch] of variants) {
     const args = [version, "--arch", arch];

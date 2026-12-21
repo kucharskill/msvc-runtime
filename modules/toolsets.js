@@ -35,6 +35,17 @@ const versions = new Map(["v110", "v143"].map(version =>
 
 const identifiers = new Map([...versions.values()].flat().map(spec => [spec.version + spec.arch, spec]));
 
+function libraryHelp(targets) {
+  return [
+    "Libraries and headers included in the v110 Professional download:",
+    "  DIA SDK   Read debugging symbols from PDB files",
+    "  ATL       Active Template Library",
+    "  MFC       Microsoft Foundation Classes",
+    "If your installation lacks these libraries, download the set for your target:",
+    ...targets.map(spec => "  " + spec.version + spec.arch + " --reinstall info"),
+  ].join("\n");
+}
+
 export function usage() {
   const list = [...identifiers].map(([id, spec]) =>
     "  " + spec.version + " " + spec.arch + " | MSVC " + spec.compiler +
@@ -51,6 +62,8 @@ ${list.join("\n")}
 Tools: ${common.map(name => name + ".exe").join(" ")}
 Assembler: ml.exe (x86), ml64.exe (x64). The .exe suffix is optional.
 All arguments after the tool name are passed through unchanged.
+
+${libraryHelp(versions.get("v110"))}
 
 Examples:
   v143x64 cl main.cpp
@@ -81,6 +94,7 @@ export function toolsetHelp(spec) {
     `Target IDs: ${version}x86, ${version}x64.`, "",
     "Available tools:",
     ...[...tools.keys()].map(name => "  " + (name + ".exe").padEnd(15) + descriptions[name]),
+    ...(version === "v110" ? ["", libraryHelp([spec])] : []),
     "", "Warning: To display native help, replace --help with the tool name followed by /?.",
     "", "Example arguments:",
     "  cl /?", "  link /?", "  dumpbin /?",
