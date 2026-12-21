@@ -1,18 +1,39 @@
 {
   "name": "msvc-runtime",
-  "version": "0.1.0",
+  "version": "0.1.12",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/kucharskill/msvc-runtime.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kucharskill/msvc-runtime.git"
+  },
   "homepage": "https://github.com/kucharskill/msvc-runtime#readme",
-  "bugs": { "url": "https://github.com/kucharskill/msvc-runtime/issues" },
-  "publishConfig": { "access": "public" },
+  "bugs": {
+    "url": "https://github.com/kucharskill/msvc-runtime/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Run a specific MSVC toolset and Windows SDK in a private Windows environment.",
   "author": "Łukasz Kucharski",
   "type": "module",
-  "bin": { "msvc-runtime": "cli.js" },
-  "engines": { "node": ">=22.18.0" },
-  "os": ["win32"],
-  "files": ["cli.js", "modules/*.js", "modules/v110.json", "modules/v110-x86.txt", "modules/v110-x64.txt", "modules/v143.json", "modules/v143.txt"],
+  "bin": {
+    "msvc-runtime": "cli.js"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "os": [
+    "win32"
+  ],
+  "files": [
+    "cli.js",
+    "modules/*.js",
+    "modules/v110.json",
+    "modules/v110-x86.txt",
+    "modules/v110-x64.txt",
+    "modules/v143.json",
+    "modules/v143.txt"
+  ],
   "scripts": {
     "check": "node --test tests/*.test.mjs",
     "test": "node --test tests/*.test.mjs",
