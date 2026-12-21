@@ -1,10 +1,12 @@
 # MSVC Runtime
 
-Build a native Windows C or C++ program with a specific MSVC compiler and Windows SDK. To list supported versions, target architectures, executable names and examples, run this command in PowerShell. It works before any toolset is installed.
+Build a native Windows C or C++ program with a specific MSVC compiler and Windows SDK.
 
 ```powershell
 npx -y --prefer-online msvc-runtime@latest --help
 ```
+
+The help lists available toolsets, targets and executables even before you install them.
 
 | Toolset | Compiler | Target | Windows SDK |
 | --- | --- | --- | --- |
@@ -54,12 +56,12 @@ Put wrapper options before the tool name. The `.exe` suffix is optional. All arg
 | `v110 --reinstall cl /EHsc test.cpp` | Download and verify a fresh private copy and use it for this build. |
 | `v110 -- cmd.exe` | Open a command prompt configured for v110. Type `exit` to leave. |
 
-## Selection and downloads
+## Downloads and offline use
 
-1. Each toolset command, including `info`, looks for a matching system installation. The runtime checks the compiler and linker hashes, target tools, language resources, key headers and libraries, and the requested SDK. It never substitutes another compiler build.
-2. If no matching installation is available, the runtime checks the private copy in `%TEMP%\msvc-runtime\<toolset>\<arch>\sdk-<version>`. A verified copy stays usable offline without periodic update checks, subject to your license.
-3. A missing or damaged copy triggers an HTTPS download from Microsoft. The runtime verifies the packages and extracted files before switching copies. It uses Windows `expand.exe` and, for v143, `tar.exe`. Allow about 137 MB for v110 (HTTP range requests), 209 MB for v143 x64 or 239 MB for v143 x86.
+Each command that uses a toolset, including `info`, looks for the exact compiler and SDK on your system, then in `%TEMP%\msvc-runtime` for the selected target. If neither copy is usable, the CLI downloads the required components from Microsoft. It never selects a newer compiler.
 
-`--reinstall` skips both lookups for one invocation. The next command checks the system first again. A failed download leaves the previous copy selected. Older copies remain available to running processes until you clear the cache. Close processes using the toolset before removing copies.
+A complete cached toolset works offline without periodic checks. If npm has also cached the CLI, replace `--prefer-online` with `--offline` to skip npm network requests.
 
-To reuse a cached npm package without contacting npm, replace `--prefer-online` with `--offline`. This option affects npm only. The toolsets cover native desktop builds and do not include the Visual Studio IDE or MSBuild.
+`--reinstall` downloads a fresh copy and uses it for that command. If the download fails, the previous copy stays available. The next command checks the system first again.
+
+The toolsets support native desktop builds. They exclude the Visual Studio IDE and MSBuild.
