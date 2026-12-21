@@ -91,7 +91,7 @@ try {
       check();
       delete env.BLOCK_DOWNLOADS;
       delete env.NODE_OPTIONS;
-      assert.equal(info().root, native.root);
+      assert.equal(info().root, cached.root);
       console.log("Verified v143", arch, native.source, "and offline cache.");
     }
   }
@@ -156,8 +156,8 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     rmSync(program);
     success(cli("v110x86", "--reinstall", "cl", "/EHsc", "test.cpp"));
     checkProgram();
-    if (old.source === "system") assert.equal(info().root, old.root);
-    else assert.notEqual(info().root, old.root);
+    assert.notEqual(info().root, old.root);
+    assert.equal(info().source, "cache");
     console.log("Verified x86 cl, link, PE, WinAPI, offline reuse, exit codes, rollback and reinstall.");
   }
   copyFileSync(archive, join(tmp, pack.filename));

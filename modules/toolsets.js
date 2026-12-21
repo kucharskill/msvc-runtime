@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { dirname, join, delimiter, sep } from "node:path";
 import legacy from "./v110.json" with { type: "json" };
 import modern from "./v143.json" with { type: "json" };
@@ -59,8 +60,8 @@ Examples:
   v143x64 cl /?
 
 Native help: <id> <tool> /?
-info reports versions, source and paths as JSON. Selection: system, TEMP cache, Microsoft download.
---reinstall forces a fresh download for this run. --help and --version work offline.
+info reports versions, source and paths as JSON. Selection: TEMP cache, system tool, Microsoft download.
+--reinstall forces a fresh download and updates the cache. --help and --version work offline.
 Legacy: v110 or v143 [--arch x86|x64] (default x86).
 Windows, Node.js 22.18+ and applicable Microsoft licenses required. v143 requires an x64 host.
 v110 downloads use Visual Studio Professional 2012. Reinstalling does not extend a trial.`;
@@ -132,9 +133,9 @@ export function extras(spec, root) {
   const dia = join(root, "DIA SDK");
   const atl = join(root, "VC/atlmfc");
   return {
-    dia: { root: dia, include: join(dia, "include"), lib: join(dia, "lib", target),
-      dll: join(dia, "bin", target, "msdia110.dll") },
-    atlmfc: { include: join(atl, "include"), lib: join(atl, "lib", target) },
+    dia: existsSync(join(dia, "bin", target, "msdia110.dll")) ? { root: dia, include: join(dia, "include"), lib: join(dia, "lib", target),
+      dll: join(dia, "bin", target, "msdia110.dll") } : null,
+    atlmfc: existsSync(join(atl, "lib", target)) ? { include: join(atl, "include"), lib: join(atl, "lib", target) } : null,
   };
 }
 
@@ -144,7 +145,8 @@ export function environment(spec, { root, sdkRoot }, parent = process.env) {
   const bins = [join(root, spec.bin)];
   const { dia, atlmfc } = extras(spec, root);
   if (old && spec.arch === "x64") bins.push(join(root, "VC/bin"));
-  if (old) bins.push(join(root, "Common7/IDE"), dirname(dia.dll));
+  if (old) bins.push(join(root, "Common7/IDE"));
+  if (dia) bins.push(dirname(dia.dll));
   bins.push(join(sdkRoot, spec.sdkBin));
   const paths = (first, items) => [...first, ...items.map(path => join(sdkRoot, path))].join(delimiter);
   const env = {};
@@ -155,9 +157,13 @@ export function environment(spec, { root, sdkRoot }, parent = process.env) {
       env[key] = value;
   }
   const includes = [join(vc, "include")], libraries = [join(root, spec.lib)];
-  if (old) {
-    includes.push(atlmfc.include, dia.include);
-    libraries.push(atlmfc.lib, dia.lib);
+  if (atlmfc) {
+    includes.push(atlmfc.include);
+    libraries.push(atlmfc.lib);
+  }
+  if (dia) {
+    includes.push(dia.include);
+    libraries.push(dia.lib);
     env.DIA_SDK = dia.root;
   }
   const libs = paths(libraries, spec.libraries);

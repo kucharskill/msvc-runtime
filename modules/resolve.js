@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, resolve } from "node:path";
-import { ensure } from "./cache.js";
+import { cached, ensure } from "./cache.js";
 import { executable, extras } from "./toolsets.js";
 
 function query(file, args) {
@@ -67,37 +67,24 @@ function present(path) {
   return stat?.isFile() && stat.size > 0;
 }
 
-export function required(spec) {
-  const old = spec.version === "v110";
-  const vc = [
-    ...["c1.dll", "c1xx.dll", "c2.dll"].map(file => join(spec.bin, file)),
-    join(old ? "Common7/IDE" : spec.bin, old ? "mspdb110.dll" : "mspdb140.dll"),
-    ...["iostream", "vector", "yvals.h", old ? "stdio.h" : "vcruntime.h"].map(file => join(spec.vc, "include", file)),
-    ...["libcmt.lib", "libcpmt.lib", "msvcrt.lib", "msvcprt.lib", "oldnames.lib"].map(file => join(spec.lib, file)),
-  ];
-  const sdk = [
-    join(spec.sdkBin, "rcdll.dll"),
-    join(spec.headers.find(path => path.endsWith("/um")), "Windows.h"),
-    join(spec.headers.find(path => path.endsWith("/shared")), "winapifamily.h"),
-    ...["kernel32.lib", "user32.lib"].map(file => join(spec.libraries.at(-1), file)),
-  ];
-  if (old) {
-    const { dia, atlmfc } = extras(spec, "");
-    vc.push(dia.dll, join(dia.lib, "diaguids.lib"), join(dia.include, "dia2.h"),
-      join(dia.include, "cvconst.h"), join(dia.include, "diacreate.h"), join(dia.root, "idl/dia2.idl"),
-      join(atlmfc.include, "atlbase.h"), join(atlmfc.include, "afxwin.h"),
-      join(atlmfc.lib, "atls.lib"), join(atlmfc.lib, "uafxcw.lib"));
-  } else {
-    vc.push(join(spec.lib, "libvcruntime.lib"), join(spec.bin, "vcruntime140.dll"));
-    sdk.push(join(spec.headers[0], "stdio.h"), join(spec.libraries[0], "libucrt.lib"), join(spec.libraries[0], "ucrt.lib"));
+export function required(spec, tool) {
+  const vc = [], sdk = [join(spec.libraries.at(-1), "kernel32.lib")];
+  if (tool) {
+    const files = spec.tools.get(tool) === "sdk" ? sdk : vc;
+    files.push(executable(spec, { root: "", sdkRoot: "" }, tool));
   }
-  for (const [name, kind] of spec.tools)
-    (kind === "sdk" ? sdk : vc).push(executable(spec, { root: "", sdkRoot: "" }, name));
+  if (tool === "cl") {
+    vc.push(...["c1.dll", "c1xx.dll", "c2.dll"].map(file => join(spec.bin, file)),
+      join(spec.vc, "include/iostream"));
+    sdk.push(join(spec.headers.find(path => path.endsWith("/um")), "Windows.h"));
+  }
+  if (tool === "cl" || tool === "link") vc.push(join(spec.lib, "libcmt.lib"));
+  if (tool === "rc") sdk.push(join(spec.sdkBin, "rcdll.dll"));
   return { vc, sdk };
 }
 
-export function system(spec, candidates = locations(spec)) {
-  const needed = required(spec);
+export function system(spec, tool, candidates = locations(spec)) {
+  const needed = required(spec, tool);
   function find(roots, files, check = () => true) {
     return roots.find(root => {
       try {
@@ -108,28 +95,36 @@ export function system(spec, candidates = locations(spec)) {
     });
   }
   const root = find(candidates.vs, needed.vc, root => {
-    for (const [name, hash] of Object.entries(spec.hashes)) {
+    // Use the compiler or linker to identify the exact build, even for auxiliary tools.
+    const identity = tool === "link" || !present(executable(spec, { root }, "cl")) ? "link" : "cl";
+    const names = tool === "cl" ? ["cl", "link"] : [identity];
+    for (const name of names) {
       const data = readFileSync(executable(spec, { root }, name));
-      if (createHash("sha256").update(data).digest("hex") !== hash) return false;
+      if (createHash("sha256").update(data).digest("hex") !== spec.hashes[name]) return false;
     }
-    // Locale IDs differ between installed Visual Studio language packs.
+    if (tool !== "cl" && tool !== "link") return true;
     const bin = join(root, spec.bin);
     return readdirSync(bin).some(dir => /^\d+$/.test(dir) &&
-      ["clui.dll", "linkui.dll"].every(file => present(join(bin, dir, file))));
+      names.every(name => present(join(bin, dir, name + "ui.dll"))));
   });
   if (!root) return;
   const sdkRoot = find(candidates.sdk, needed.sdk);
   if (sdkRoot) return { source: "system", root, sdkRoot };
 }
 
-export async function resolveRuntime({ spec, reinstall, signal }, discover = system, cache = ensure) {
+export async function resolveRuntime({ spec, tool, reinstall, signal }, discover = system, install = ensure) {
   signal.throwIfAborted();
-  if (!reinstall) {
-    const local = discover(spec);
-    if (local) return local;
-  }
   const base = join(tmpdir(), "msvc-runtime", spec.version, spec.arch, "sdk-" + spec.sdk);
-  const root = await cache({ base, spec, reinstall, signal });
+  const options = { base, spec, reinstall, signal };
+  let root;
+  if (!reinstall) {
+    root = await cached(options);
+    if (!root) {
+      const local = discover(spec, tool);
+      if (local) return local;
+    }
+  }
+  root ??= await install(options);
   return { source: "cache", root, sdkRoot: join(root, "SDK") };
 }
 
@@ -140,6 +135,11 @@ export function details(spec, installation) {
     ? [join(root, "professional/1033/License.htm"), join(root, "Licenses/sdk_license.rtf")]
     : ["https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/",
       join(sdkRoot, "Licenses", sdk, "sdk_license.rtf")];
-  return { version, arch, sdk, compiler, ...installation, ...extras(spec, root), terms: terms.filter(item => item.startsWith("https:") || existsSync(item)),
-    tools: Object.fromEntries([...spec.tools.keys()].map(name => [name, executable(spec, installation, name)])) };
+  const tools = {};
+  for (const name of spec.tools.keys()) {
+    const path = executable(spec, installation, name);
+    tools[name] = present(path) ? path : null;
+  }
+  return { version, arch, sdk, compiler, ...installation, ...extras(spec, root), tools,
+    terms: terms.filter(item => item.startsWith("https:") || existsSync(item)) };
 }

@@ -57,34 +57,33 @@ async function directory(path) {
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new InvalidCache("Invalid cache directory: " + path);
 }
 
+// Read immutable generations without taking the installation lock.
+export async function cached({ base, spec, signal }) {
+  const pointer = join(base, "current");
+  try {
+    await directory(base);
+    const stat = await lstat(pointer);
+    if (!stat.isFile() || stat.size !== 38) return;
+    const id = await readFile(pointer, "utf8");
+    if (!/^v-[0-9a-f-]{36}$/.test(id)) return;
+    const root = join(base, id);
+    await directory(root);
+    if (await digest(root, signal) === spec.media.digest) return root;
+  } catch (error) {
+    signal.throwIfAborted();
+    if (!(error instanceof InvalidCache) && !["ENOENT", "ENOTDIR"].includes(error.code)) throw error;
+  }
+}
+
 export async function ensure({ base, spec, reinstall, signal, install = prepare }) {
   await mkdir(base, { recursive: true });
   await directory(base);
   const pointer = join(base, "current");
-  async function active() {
-    try {
-      const stat = await lstat(pointer);
-      if (!stat.isFile() || stat.size !== 38) return;
-      const id = await readFile(pointer, "utf8");
-      if (!/^v-[0-9a-f-]{36}$/.test(id)) return;
-      const root = join(base, id);
-      await directory(root);
-      if (await digest(root, signal) === spec.media.digest) return root;
-    } catch (error) {
-      signal.throwIfAborted();
-      if (!(error instanceof InvalidCache) && !["ENOENT", "ENOTDIR"].includes(error.code)) throw error;
-    }
-  }
-  // Immutable generations let warm builds run in parallel, even during reinstall.
-  if (!reinstall) {
-    const root = await active();
-    if (root) return root;
-  }
   const release = await lock(base, signal);
   try {
     signal.throwIfAborted();
     if (!reinstall) {
-      const root = await active();
+      const root = await cached({ base, spec, signal });
       if (root) return root;
     }
     const id = "v-" + randomUUID();

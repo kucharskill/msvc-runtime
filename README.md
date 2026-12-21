@@ -61,14 +61,14 @@ Put wrapper options before the tool name. The `.exe` suffix is optional. All arg
 | `v110x64 --reinstall cl /EHsc test.cpp` | Download and verify a fresh private copy and use it for this build. |
 | `v110x86 -- cmd.exe` | Open a command prompt configured for v110. Type `exit` to leave. |
 
-For v110, `info` also reports DIA SDK and ATL/MFC paths. Use `dia.dll` for the target-specific `msdia110.dll`. The CLI sets `DIA_SDK` for the child process and leaves COM registration unchanged.
+`info` shows a path for each available executable and `null` for missing ones. For v110, it also reports DIA SDK and ATL/MFC paths. Use `dia.dll` for the target-specific `msdia110.dll`. The CLI sets `DIA_SDK` for the child process and leaves COM registration unchanged.
 
 ## Downloads and offline use
 
-Each command that uses a toolset, including `info`, looks for the exact compiler and SDK on your system, then in `%TEMP%\msvc-runtime` for the selected target. If neither copy is usable, the CLI downloads the required components from Microsoft. It never selects a newer compiler.
+The CLI checks `%TEMP%\msvc-runtime` first for the selected toolset and target. If there is no verified copy, it looks for the requested tool in a matching system installation. For example, `v110x86 cl` can use Express without DIA, ATL or MFC. If a supported executable is missing, the CLI downloads the full set for that target from Microsoft. Subsequent commands for the same ID use that cached copy.
 
 A complete cached toolset works offline without periodic checks. If npm has also cached the CLI, replace `--prefer-online` with `--offline` to skip npm network requests.
 
-`--reinstall` downloads a fresh copy and uses it for that command. If the download fails, the previous copy stays available. The next command checks the system first again.
+`--reinstall` downloads a fresh copy and uses it for that command. If the download fails, the previous copy stays available. For example, run `v110x86 --reinstall info` to prepare Professional if your project needs DIA, ATL or MFC. The CLI does not inspect your source or retry failed builds.
 
 The toolsets support native desktop builds. They exclude the Visual Studio IDE and MSBuild.

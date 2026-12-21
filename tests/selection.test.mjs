@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
-import { required, resolveRuntime, system } from "../modules/resolve.js";
+import { digest, ensure } from "../modules/cache.js";
+import { details, required, resolveRuntime, system } from "../modules/resolve.js";
 import { environment, executable, parse, usage, toolsetHelp } from "../modules/toolsets.js";
 import { download, mapping } from "../modules/media.js";
 
@@ -100,17 +101,27 @@ for (const [version, arch] of variants) {
     t.after(() => rm(temp, { recursive: true, force: true, maxRetries: 5 }));
     const root = join(temp, "VS"), sdkRoot = join(temp, "Kits");
     const spec = { ...parse([version, "--arch", arch, "info"]).spec, hashes: { cl: hash("ok"), link: hash("ok") } };
-    const { vc, sdk } = required(spec);
+    const { vc, sdk } = required(spec, "cl");
     const setup = { root, sdkRoot, source: "system" };
-    const detect = () => system(spec, { vs: [join(temp, "absent"), root], sdk: [sdkRoot] });
+    const detect = (tool = "cl") => system(spec, tool, { vs: [join(temp, "absent"), root], sdk: [sdkRoot] });
     for (const path of [
-      ...vc.map(file => join(root, file)), ...sdk.map(file => join(sdkRoot, file)),
+      executable(spec, setup, "link"), ...vc.map(file => join(root, file)), ...sdk.map(file => join(sdkRoot, file)),
       ...["clui.dll", "linkui.dll"].map(file => join(root, spec.bin, "1045", file)),
     ]) {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, "ok");
     }
     assert.deepEqual(detect(), setup);
+    assert.equal(detect("dumpbin"), undefined);
+    assert.equal(detect("rc"), undefined);
+    const info = details(spec, setup);
+    assert.equal(info.tools.cl, executable(spec, setup, "cl"));
+    assert.equal(info.tools.dumpbin, null);
+    assert.equal(info.tools.rc, null);
+    const dumpbin = executable(spec, setup, "dumpbin");
+    await writeFile(dumpbin, "ok");
+    assert.deepEqual(detect("dumpbin"), setup);
+    assert.equal(details(spec, setup).tools.dumpbin, dumpbin);
     const env = environment(spec, setup, { PATH: "other" });
     assert.equal(env.PATH.split(";")[0], join(root, spec.bin));
     assert.ok(env.LIB.includes(join(root, spec.lib)));
@@ -118,15 +129,14 @@ for (const [version, arch] of variants) {
     assert.ok(executable(spec, setup, "rc").startsWith(sdkRoot));
     if (version === "v110") {
       const target = arch === "x64" ? "amd64" : "";
-      assert.equal(env.DIA_SDK, join(root, "DIA SDK"));
-      assert.ok(env.INCLUDE.split(";").includes(join(env.DIA_SDK, "include")));
-      assert.ok(env.LIB.split(";").includes(join(env.DIA_SDK, "lib", target)));
-      assert.ok(env.LIB.split(";").includes(join(root, "VC/atlmfc/lib", target)));
+      assert.equal(info.dia, null);
+      assert.equal(info.atlmfc, null);
+      assert.equal(env.DIA_SDK, undefined);
       assert.equal(executable(spec, setup, "nmake"), join(root, "VC/bin/nmake.exe"));
-      const dll = join(env.DIA_SDK, "bin", target, "msdia110.dll");
-      await rm(dll);
-      assert.equal(detect(), undefined);
+      const dll = join(root, "DIA SDK/bin", target, "msdia110.dll");
+      await mkdir(dirname(dll), { recursive: true });
       await writeFile(dll, "ok");
+      assert.equal(details(spec, setup).dia.dll, dll);
     }
     for (const file of [executable(spec, setup, "cl"), executable(spec, setup, "link")]) {
       await writeFile(file, "different compiler");
@@ -142,20 +152,27 @@ for (const [version, arch] of variants) {
   });
 }
 
-test("system wins over cache and reinstall bypasses discovery for one call", async () => {
-  const request = { ...parse(["v143", "info"]), signal: new AbortController().signal };
+test("a missing system tool populates TEMP and subsequent commands prefer it", async t => {
+  await mkdir(".tmp", { recursive: true });
+  const temp = await mkdtemp(resolve(".tmp", "switch-"));
+  const previous = process.env.TEMP;
+  process.env.TEMP = temp;
+  t.after(() => { process.env.TEMP = previous; return rm(temp, { recursive: true, force: true }); });
+  const signal = new AbortController().signal;
+  const { spec } = parse(["v110x86", "cl"]);
+  const request = { spec: { ...spec, media: { digest: await digest(temp, signal) } }, signal, tool: "cl" };
   const local = { source: "system", root: "installed", sdkRoot: "kit" };
+  const discover = (_, tool) => tool === "cl" ? local : undefined;
   const unexpected = () => assert.fail("unexpected lookup");
-  assert.deepEqual(await resolveRuntime(request, () => local, unexpected), local);
-  for (const reinstall of [true, false]) {
-    const result = await resolveRuntime({ ...request, reinstall }, reinstall ? unexpected : () => undefined,
-      async options => {
-        assert.equal(options.reinstall, reinstall);
-        assert.ok(options.base.endsWith(join("msvc-runtime", "v143", "x86", "sdk-10.0.26100.0")));
-        return "private";
-      });
-    assert.deepEqual(result, { source: "cache", root: "private", sdkRoot: join("private", "SDK") });
-  }
+  const install = options => ensure({ ...options, install: async () => {} });
+  assert.deepEqual(await resolveRuntime(request, discover, unexpected), local);
+  const pro = await resolveRuntime({ ...request, tool: "dumpbin" }, discover, install);
+  assert.equal(pro.source, "cache");
+  assert.ok(pro.root.startsWith(join(temp, "msvc-runtime/v110/x86/sdk-8.0")));
+  assert.deepEqual(await resolveRuntime(request, unexpected, unexpected), pro);
+  const fresh = await resolveRuntime({ ...request, reinstall: true }, unexpected, install);
+  assert.notEqual(fresh.root, pro.root);
+  assert.deepEqual(await resolveRuntime(request, unexpected, unexpected), fresh);
 });
 
 test("v143 uses pinned Microsoft packages for exactly one target", async () => {

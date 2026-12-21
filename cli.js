@@ -11,7 +11,7 @@ async function main(argv, signal) {
   const { spec, reinstall, command, tool, args, help } = parse(argv);
   if (help) return console.log(toolsetHelp(spec));
   if (process.platform !== "win32") throw Error("Windows required.");
-  const installation = await resolveRuntime({ spec, reinstall, signal });
+  const installation = await resolveRuntime({ spec, tool, reinstall, signal });
   signal.throwIfAborted();
   if (!command && !tool) {
     console.log(JSON.stringify(details(spec, installation)));
