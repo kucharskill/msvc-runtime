@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { checkArchive } from "./package-files.mjs";
+import { copyFileSync } from "node:fs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import pkg from "../package.json" with { type: "json" };
@@ -29,11 +30,7 @@ try {
   const [pack] = Object.values(JSON.parse(success(run(process.execPath,
     [npm, "pack", "--json", "--ignore-scripts", "--pack-destination", cwd], { cwd: process.cwd() }))));
   const archive = join(cwd, pack.filename);
-  assert.equal(pack.integrity, "sha512-" + createHash("sha512").update(readFileSync(archive)).digest("base64"));
-  assert.deepEqual(pack.files.map(f => f.path).sort(), [
-    "README.md", "cli.js", "modules/cache.js", "modules/media.js", "modules/toolsets.js",
-    "modules/v110-x86.json", "modules/v110-x86.txt", "package.json",
-  ]);
+  assert.equal(pack.integrity, checkArchive(process.cwd(), archive));
   const cli = (...args) => run(process.execPath, [
     npx, "-y", "--offline", "--package=./" + pack.filename, "--", pkg.name, ...args,
   ]);
@@ -84,6 +81,7 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     assert.notEqual(info().root, old.root);
     console.log("Verified x86 cl, link, PE, WinAPI, offline reuse, exit codes, rollback and reinstall.");
   }
+  copyFileSync(archive, join(tmp, pack.filename));
 } finally {
   rmSync(cwd, { force: true, recursive: true, maxRetries: 5 });
 }

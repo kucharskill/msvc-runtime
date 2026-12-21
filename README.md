@@ -2,7 +2,7 @@
 
 Build a 32-bit Windows program with the Visual Studio 2012 v110 compiler and Windows SDK 8.0. The CLI pins the toolset even when you have a newer Visual Studio on your machine.
 
-You need Windows with x86 application support, Node.js 22.18 or later, npm with npx, and a local `msvc-runtime-0.1.0.tgz` archive. This build is private. Run `npm pack` in the package directory to create the archive.
+You need Windows with x86 application support, Node.js 22.18 or later, npm with npx. To see the available commands before downloading the toolset, run `npx -y --prefer-online msvc-runtime@latest --help`.
 
 ## Before using the toolset
 
@@ -10,7 +10,7 @@ Check your rights under the Microsoft Visual Studio Express 2012 for Windows Des
 
 ## Compile and run
 
-In PowerShell, open a working folder containing the archive and save this file as `test.cpp`.
+Save this file as `test.cpp` and open PowerShell in the same folder.
 
 ```cpp
 #include <windows.h>
@@ -22,8 +22,8 @@ int main() {
 ```
 
 ```powershell
-npx -y --offline --package=./msvc-runtime-0.1.0.tgz -- msvc-runtime v110 cl /c /EHsc test.cpp
-npx -y --offline --package=./msvc-runtime-0.1.0.tgz -- msvc-runtime v110 link test.obj
+npx -y --prefer-online msvc-runtime@latest v110 cl /c /EHsc test.cpp
+npx -y --prefer-online msvc-runtime@latest v110 link test.obj
 .\test.exe
 ```
 
@@ -43,7 +43,7 @@ Use these arguments after `msvc-runtime`. Only v110 x86 is available. Put wrappe
 
 ## Downloads and reuse
 
-The npx option `--offline` applies to npm. The first toolset command, including `info`, needs HTTPS access to download.microsoft.com with HTTP range support. It downloads about 137 MB from the installation image and uses Windows expand.exe. The npm archive contains no Microsoft software.
+Use `--offline` in place of `--prefer-online` to reuse a cached npm package without contacting npm. The first toolset command, including `info`, needs HTTPS access to download.microsoft.com with HTTP range support. It downloads about 137 MB from the installation image and uses Windows expand.exe. The [MIT license](LICENSE) covers the wrapper. Microsoft components are downloaded separately and retain their own terms.
 
 The runtime checks the files in `%TEMP%\msvc-runtime\v110\x86\sdk-8.0` on every invocation. A verified copy works offline indefinitely, subject to your license. Missing or damaged files trigger a new download. A failed reinstall reports an error and leaves the previous copy selected. Older copies remain available to running processes and take up disk space until you clear the cache. Close all processes using the toolset before clearing it.
 
