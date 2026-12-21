@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parse, environment } from "../modules/toolsets.js";
 import { ensure, digest } from "../modules/cache.js";
-import { cabinet, mapping } from "../modules/media.js";
+import { download, mapping } from "../modules/media.js";
 
 const { spec } = parse(["v110", "info"]);
 test("select exactly one variant and stop parsing at the command", () => {
@@ -23,7 +23,7 @@ test("select exactly one variant and stop parsing at the command", () => {
 test("replace inherited build paths without touching the caller", () => {
   const env = Object.freeze({ Path: "other", Lib: "old", Include: "old", libpath: "old", X: "keep",
     VCToolsInstallDir: "other", WindowsSDKVersion: "10" });
-  const child = environment(spec, "C:\\test dir", env);
+  const child = environment(spec, { root: "C:\\test dir", sdkRoot: "C:\\kit" }, env);
   assert.match(child.PATH, /^C:\\test dir\\VC\\bin;.*;other$/);
   assert.equal(child.X, "keep");
   assert.equal(child.WindowsSDKVersion, "8.0\\");
@@ -56,7 +56,7 @@ test("reject wrong ranges, missing bytes, redirects and altered content", async 
   const item = { start: 1, size: 3, sha256: createHash("sha256").update("xyz").digest("hex") };
   const media = { url: "https://example.invalid", length: 9 };
   function run(data, status = 206, range = "bytes 1-3/9") {
-    return cabinet(media, item, signal, async (url, options) => {
+    return download(media, item, signal, async (url, options) => {
       assert.equal(url, media.url);
       assert.equal(options.redirect, "error");
       assert.equal(options.headers.Range, "bytes=1-3");

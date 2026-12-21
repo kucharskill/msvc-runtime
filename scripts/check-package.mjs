@@ -35,16 +35,60 @@ try {
     npx, "-y", "--offline", "--package=./" + pack.filename, "--", pkg.name, ...args,
   ]);
   assert.equal(success(cli("--version")), pkg.version);
-  assert.match(success(cli("--help")), /^Usage: msvc-runtime/);
+  const help = success(cli("--help"));
+  assert.match(help, /^Usage: msvc-runtime/);
+  for (const entry of ["v110 x86", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
+    assert.ok(help.includes(entry));
   assert.equal(cli("v110", "--arch", "x64", "cl").status, 1);
   console.log(pack.filename, pack.integrity, pack.files.length, "files");
-  // With --live, only run under existing rights to both Microsoft products.
-  if (process.argv.includes("--live")) {
+  // Only run live builds under existing rights to the selected Microsoft products.
+  if (process.argv.includes("--live") || process.argv.includes("--live-v143")) {
     const text = readFileSync("README.md", "utf8").replaceAll("\r", "").split("```cpp\n")[1].split("```")[0];
     writeFileSync(join(cwd, "test.cpp"), text);
+  }
+  if (process.argv.includes("--live-v143")) {
+    const program = join(cwd, "test.exe");
+    for (const arch of ["x64", "x86"]) {
+      const args = ["v143", "--arch", arch];
+      const info = () => JSON.parse(success(cli(...args, "info")));
+      const native = info();
+      assert.equal(native.arch, arch);
+      assert.equal(native.sdk, "10.0.26100.0");
+      const check = () => {
+        const image = readFileSync(program);
+        assert.equal(image.readUInt16LE(image.readUInt32LE(60) + 4), arch === "x64" ? 0x8664 : 0x14c);
+        assert.equal(success(run(program, [])), arch === "x64" ? "194435230 8 1" : "194435230 4 1");
+        rmSync(program);
+      };
+      success(cli(...args, "cl", "/c", "/EHsc", "test.cpp"));
+      success(cli(...args, "link", "test.obj"));
+      check();
+      // Hide installed VS instances only from the packed wrapper, keeping the real SDK and OS intact.
+      const preload = join(cwd, "no-vs.cjs");
+      writeFileSync(preload, `if (require("node:path").basename(process.argv[1] || "") === "cli.js" && process.argv.includes("v143")) {
+        for (const key of ["ProgramFiles(x86)", "ProgramFiles", "ProgramW6432", "VSINSTALLDIR", "VCINSTALLDIR", "VCToolsInstallDir"])
+          process.env[key] = process.cwd();
+        process.env.PATH = process.env.SystemRoot + "/System32";
+        if (process.env.BLOCK_DOWNLOADS) global.fetch = () => { throw Error("unexpected download"); };
+      }`);
+      env.NODE_OPTIONS = '--require="' + preload.replaceAll("\\", "/") + '"';
+      const cached = info();
+      assert.equal(cached.source, "cache");
+      assert.equal(dirname(cached.root), join(cwd, "msvc-runtime/v143", arch, "sdk-10.0.26100.0"));
+      env.BLOCK_DOWNLOADS = "1";
+      success(cli(...args, "cl", "/EHsc", "test.cpp"));
+      success(cli(...args, "dumpbin", "/headers", "test.exe"));
+      check();
+      delete env.BLOCK_DOWNLOADS;
+      delete env.NODE_OPTIONS;
+      assert.equal(info().root, native.root);
+      console.log("Verified v143", arch, native.source, "and offline cache.");
+    }
+  }
+  if (process.argv.includes("--live")) {
     const compile = cli("v110", "cl", "/c", "/EHsc", "test.cpp");
     success(compile);
-    assert.match(compile.stderr + compile.stdout, /17\.00\.50727\.1 for x86/);
+    assert.match(compile.stderr + compile.stdout, /17\.00\.50727\.1/);
     const link = cli("v110", "link", "test.obj");
     success(link);
     assert.match(link.stderr + link.stdout, /11\.00\.50727\.1/);
@@ -57,9 +101,11 @@ try {
     checkProgram();
     const info = () => JSON.parse(success(cli("v110", "info")));
     const old = info();
-    assert.equal(dirname(old.root), join(cwd, "msvc-runtime/v110/x86/sdk-8.0"));
-    const past = new Date(Date.now() - 7 * 86400000);
-    utimesSync(join(dirname(old.root), "current"), past, past);
+    if (old.source === "cache") {
+      assert.equal(dirname(old.root), join(cwd, "msvc-runtime/v110/x86/sdk-8.0"));
+      const past = new Date(Date.now() - 7 * 86400000);
+      utimesSync(join(dirname(old.root), "current"), past, past);
+    }
     const block = join(cwd, "offline.cjs");
     writeFileSync(block, `const fail = () => { throw Error("network disabled in test"); };
 global.fetch = require("node:net").Socket.prototype.connect = fail;`);
@@ -78,7 +124,8 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     rmSync(program);
     success(cli("v110", "--reinstall", "cl", "/EHsc", "test.cpp"));
     checkProgram();
-    assert.notEqual(info().root, old.root);
+    if (old.source === "system") assert.equal(info().root, old.root);
+    else assert.notEqual(info().root, old.root);
     console.log("Verified x86 cl, link, PE, WinAPI, offline reuse, exit codes, rollback and reinstall.");
   }
   copyFileSync(archive, join(tmp, pack.filename));

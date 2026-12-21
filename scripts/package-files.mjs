@@ -12,9 +12,12 @@ export function packageFiles() {
     "cli.js",
     "modules/cache.js",
     "modules/media.js",
+    "modules/resolve.js",
     "modules/toolsets.js",
     "modules/v110-x86.json",
     "modules/v110-x86.txt",
+    "modules/v143.json",
+    "modules/v143.txt",
   ].sort();
 }
 

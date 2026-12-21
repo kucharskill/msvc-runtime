@@ -1,0 +1,219 @@
+{
+  "digests": {
+    "x64": "3ba7710e7e0f172b00b9d599bfa5496e50d358db45ca3a22d543be4e94fe38d8",
+    "x86": "423596237c648abca506d1b1ed56c34505ee199adbac46891993510f7a30db55"
+  },
+  "catalog": [
+    {
+      "group": 1,
+      "arch": "all",
+      "sha256": "9055eb364ff4d90354454c5a1e2f174aebb37a8710d79bbee90921071be38588",
+      "size": 157078,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/b2f03f34ff83ec013b9e45c7cd8e8a73.cab"
+    },
+    {
+      "group": 2,
+      "arch": "x86",
+      "sha256": "1b75f12d004a8c92616da346228a695bfc9b60fa9dde41b70b34827dbdf8f133",
+      "size": 26135595,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/6ee7bbee8435130a869cf971694fd9e2.cab"
+    },
+    {
+      "group": 3,
+      "arch": "x64",
+      "sha256": "16b0e2c193ca1f6ec10659081b492af23188c5389a167f5dd516e8d5190ef7b1",
+      "size": 27745069,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/a1e2a83aa8a71c48c742eeaff6e71928.cab"
+    },
+    {
+      "group": 4,
+      "arch": "all",
+      "sha256": "974ff1a4a295a18de7f1e17f86ee8fbd0ee2873370a71ce560e221814e6121ab",
+      "size": 47095,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/d1de88680a8e53fe75e01e94dc0ed767.cab"
+    },
+    {
+      "group": 5,
+      "arch": "all",
+      "sha256": "e1b42d05fb550f843ef12767dacea7e4c1056de690202cf645d28b5b1ffdb352",
+      "size": 9232917,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/2e876dd22fa5e6785f137e3422dd50ec.cab"
+    },
+    {
+      "group": 6,
+      "arch": "all",
+      "sha256": "10f4d14676576f731cd9841be48b7dd1a468f087399c84da22fcf4d011aa35aa",
+      "size": 26751,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/4fe4c8b88812f5339018c0eef95acdb9.cab"
+    },
+    {
+      "group": 7,
+      "arch": "all",
+      "sha256": "1ce4cd97ce82e7b00882deb7b0e1e57399ec6f432ed08d84ae3caca1945aeccd",
+      "size": 103865,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/07a57cdb41ba28cced14005f087267be.cab"
+    },
+    {
+      "group": 8,
+      "arch": "x64",
+      "sha256": "5af04452d9edf7222379c4e4c921c8fb5b44432768ee6250160b817efe151a79",
+      "size": 16641906,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/58314d0646d7e1a25e97c902166c3155.cab"
+    },
+    {
+      "group": 9,
+      "arch": "x86",
+      "sha256": "93012e471d33013aeec227b452c2461253fed37d9892cda1bc5b61ee3faa1fe7",
+      "size": 15742590,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/53174a8154da07099db041b9caffeaee.cab"
+    },
+    {
+      "group": 10,
+      "arch": "all",
+      "sha256": "54730c3758781d2ccf5762ed4a7f3d15254a67675aa93b4a50631c164eccfbc4",
+      "size": 59388,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/598442d9f84639d200d4f3af477da95c.cab"
+    },
+    {
+      "group": 11,
+      "arch": "all",
+      "sha256": "7981480b62cab7b75f8827cc92e4a53ecb39fe2abbde30fd76ac24a7f80c4bb6",
+      "size": 922291,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/e89e3dcbb016928c7e426238337d69eb.cab"
+    },
+    {
+      "group": 12,
+      "arch": "all",
+      "sha256": "651a4af712b84feb5ed1e6d49e2e5e7ab24cc4e1395922840a950c21a90dcd7b",
+      "size": 5798683,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/8125ee239710f33ea485965f76fae646.cab"
+    },
+    {
+      "group": 13,
+      "arch": "all",
+      "sha256": "b48082170e255d12da08a2ad924cbc0ad165e748bf0ff3f294760ef0f7c02499",
+      "size": 8206855,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/766c0ffd568bbb31bf7fb6793383e24a.cab"
+    },
+    {
+      "group": 14,
+      "arch": "all",
+      "sha256": "ef6463de6a8620229c66a6d31437cdf881efc6e4862a1f9da0976268e4e89436",
+      "size": 4969229,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/c0aa6d435b0851bf34365aadabd0c20f.cab"
+    },
+    {
+      "group": 15,
+      "arch": "x86",
+      "sha256": "73da9b2dba27bdcc4dc3edb93c6d3b2d9105507628a941e4566f9d7fd68a9d85",
+      "size": 230446,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/05047a45609f311645eebcac2739fc4c.cab"
+    },
+    {
+      "group": 16,
+      "arch": "x64",
+      "sha256": "a3f558196dced66916937dd4011780ebf066027a29e2263750b205e550be6dfa",
+      "size": 218203,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/463ad1b0783ebda908fd6c16a4abfe93.cab"
+    },
+    {
+      "group": 17,
+      "arch": "x86",
+      "sha256": "6dd0a318402f912c017f6916c33db4eb82d508b718e30e1ae23987d5db1b6a12",
+      "size": 7367057,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/e10768bb6e9d0ea730280336b697da66.cab"
+    },
+    {
+      "group": 18,
+      "arch": "x64",
+      "sha256": "e5254718441412b551fc53efb164dce9e8d0ed9eed356e22d02482d6bb786513",
+      "size": 7284850,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/f9b24c8280986c0683fbceca5326d806.cab"
+    },
+    {
+      "group": 19,
+      "arch": "all",
+      "sha256": "c473b6d1082d882e48b988312980f9220e1e622101e5bfe724eb3ab1d875b0f8",
+      "size": 18765376,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/69661e20556b3ca9456b946c2c881ddd.cab"
+    },
+    {
+      "group": 20,
+      "arch": "all",
+      "sha256": "03f88492c804dbbabf257d905662353522329f988ee9c2e9f1b6d48fcb44db5a",
+      "size": 32907,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/b0656253ef2f688d2982eafa2e73f621.cab"
+    },
+    {
+      "group": 21,
+      "arch": "all",
+      "sha256": "ea067294bf3e4a9ec59520831235a74897210d70ed892f2c5bcf24e2cca6ad8a",
+      "size": 1247366,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/8d9439fc-b60d-44e9-88b6-bae33b111f88/Win11Sdk/Sept2026Servicing26100/WindowsSDK261009457/Installers/f2e05dfd38ed343d3de77209cf3ecdae.cab"
+    },
+    {
+      "arch": "all",
+      "sha256": "852382a9aa73502b7849c1bcadfb603ba7175c4e8b60e6aba03c7de711d4ece5",
+      "size": 2116223,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/c610cd8c-801b-44b8-a80a-82cc382aeb43/852382a9aa73502b7849c1bcadfb603ba7175c4e8b60e6aba03c7de711d4ece5/Microsoft.VC.14.44.17.14.CRT.Headers.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a",
+      "size": 50776097,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a/Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "e4dc8ef4551d621501295d2175c890788368d8f8a218401c7c96405d31cb8e41",
+      "size": 87554282,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/e4dc8ef4551d621501295d2175c890788368d8f8a218401c7c96405d31cb8e41/Microsoft.VC.14.44.17.14.CRT.x86.Desktop.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541",
+      "size": 26606933,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/68398668-2749-47a9-a7be-0f777acfa4bf/fb0eb9097fcac86ae264917fa543aecb6ab88c6656f29d912de56bfde802c541/Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "aa79883c5534acad5f506f66a6e4f40c0a1f89b6867c3733d82583c34d7f0b30",
+      "size": 231727,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/68398668-2749-47a9-a7be-0f777acfa4bf/aa79883c5534acad5f506f66a6e4f40c0a1f89b6867c3733d82583c34d7f0b30/Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX64.Res.base.enu.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "e499fd14980d689529493bee2341c13b9db50637fd3df03ceb146024174c1d53",
+      "size": 23049096,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/68398668-2749-47a9-a7be-0f777acfa4bf/e499fd14980d689529493bee2341c13b9db50637fd3df03ceb146024174c1d53/Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX86.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "bd9119445ddea31f78185691f1b55376ec99bc06fa9f04fb7bba83904ed8b377",
+      "size": 231716,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/68398668-2749-47a9-a7be-0f777acfa4bf/bd9119445ddea31f78185691f1b55376ec99bc06fa9f04fb7bba83904ed8b377/Microsoft.VC.14.44.17.14.Tools.HostX64.TargetX86.Res.base.enu.vsix"
+    },
+    {
+      "arch": "x64",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/9135b03c0df53c7a0aa9bef7230a1c2ff4263a0ee7baa7e419d034f484f6bb56/Microsoft.VC.14.44.17.14.CRT.x64.Store.base.vsix",
+      "sha256": "9135b03c0df53c7a0aa9bef7230a1c2ff4263a0ee7baa7e419d034f484f6bb56",
+      "size": 27596908
+    },
+    {
+      "arch": "x86",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/d29d5bd117b1b3a4485a9172d57180417adcb47e004d492b47e031d4c2933dd5/Microsoft.VC.14.44.17.14.CRT.x86.Store.base.vsix",
+      "sha256": "d29d5bd117b1b3a4485a9172d57180417adcb47e004d492b47e031d4c2933dd5",
+      "size": 27059639
+    }
+  ],
+  "hashes": {
+    "x86": {
+      "cl": "64189b6c0a95f1a7933aafcde9a6a156691ee2bab36f3e02dd1bc7950af2816a",
+      "link": "cac5c5e8f4154434a63a7c083ec9856dd65fa5870b539bf8cb3c37321959e457"
+    },
+    "x64": {
+      "cl": "e87e78b3ef6580b75aebda843f8a22e874612d9f766344046551399f898eb226",
+      "link": "49a5df25c3182a22684375b1d62a025016deffccea247894fe5ca2c85610c6a6"
+    }
+  }
+}

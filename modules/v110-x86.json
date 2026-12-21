@@ -141,5 +141,9 @@
       "size": 3393871,
       "sha256": "324fdc293cc6d4e519bff14e89d5e53a694fb343ea55b409b5db3b7336eba288"
     }
-  ]
+  ],
+  "hashes": {
+    "cl": "a9b5f9825deac6514ce616f9fd01d1f487a6b8a94ca0503c43cb2d1f2a16e1ec",
+    "link": "efcb69f06b0851121ac1dbc12d08af5a7e20861d4a554b8b5e967ee4213265a3"
+  }
 }
