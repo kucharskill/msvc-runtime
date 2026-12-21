@@ -2,13 +2,14 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import pkg from "./package.json" with { type: "json" };
-import { parse, environment, executable, usage } from "./modules/toolsets.js";
+import { parse, environment, executable, usage, toolsetHelp } from "./modules/toolsets.js";
 import { resolveRuntime, details } from "./modules/resolve.js";
 
 async function main(argv, signal) {
   if (argv.length === 1 && ["--help", "-h"].includes(argv[0])) return console.log(usage());
   if (argv.length === 1 && ["--version", "-v"].includes(argv[0])) return console.log(pkg.version);
-  const { spec, reinstall, command, tool, args } = parse(argv);
+  const { spec, reinstall, command, tool, args, help } = parse(argv);
+  if (help) return console.log(toolsetHelp(spec));
   if (process.platform !== "win32") throw Error("Windows required.");
   const installation = await resolveRuntime({ spec, reinstall, signal });
   signal.throwIfAborted();

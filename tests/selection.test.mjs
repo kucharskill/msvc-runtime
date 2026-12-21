@@ -4,11 +4,34 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { required, resolveRuntime, system } from "../modules/resolve.js";
-import { environment, executable, parse, usage } from "../modules/toolsets.js";
+import { environment, executable, parse, usage, toolsetHelp } from "../modules/toolsets.js";
 import { download, mapping } from "../modules/media.js";
 
 const variants = [["v110", "x86"], ["v143", "x64"], ["v143", "x86"]];
 const hash = data => createHash("sha256").update(data).digest("hex");
+
+test("toolset help describes the selected architecture and preserves native help flags", () => {
+  for (const [version, arch] of variants) {
+    const args = [version, "--arch", arch];
+    const { spec, help } = parse([...args, "--reinstall", "--help"]);
+    assert.equal(help, true);
+    const output = toolsetHelp(spec);
+    assert.ok(output.startsWith(`MSVC ${version} | ${arch} | Windows SDK ${spec.sdk}`));
+    assert.deepEqual(output.match(/\w+\.exe/g), [...spec.tools.keys()].map(name => name + ".exe"));
+    assert.doesNotMatch(output, /undefined/);
+    assert.doesNotMatch(output, /msvc-runtime|chub/);
+    const examples = output.split("Example arguments:\n")[1].split("\n").map(line => line.trim());
+    assert.deepEqual(examples, ["cl /?", "link /?", "dumpbin /?"]);
+    for (const line of examples) {
+      const example = parse([...args, ...line.split(" ")]);
+      assert.equal(example.spec, spec);
+      assert.deepEqual(example.args, ["/?"]);
+    }
+    assert.deepEqual(parse([...args, "cl", "--help"]).args, ["--help"]);
+    assert.deepEqual(parse([...args, "--", "cmd.exe", "/?"]).args, ["/?"]);
+  }
+  assert.throws(() => parse(["v110", "--arch", "x64", "--help"]));
+});
 
 test("help lists exactly the supported variants and tools without resolving them", () => {
   const help = usage();

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { checkArchive } from "./package-files.mjs";
-import { copyFileSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import pkg from "../package.json" with { type: "json" };
@@ -40,6 +40,13 @@ try {
   for (const entry of ["v110 x86", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
     assert.ok(help.includes(entry));
   assert.equal(cli("v110", "--arch", "x64", "cl").status, 1);
+  for (const args of [["v110"], ["v143"], ["v143", "--arch", "x86"]]) {
+    const selected = success(cli(...args, "--help"));
+    assert.ok(selected.includes("Warning:"));
+    assert.ok(selected.includes("  cl /?"));
+    assert.doesNotMatch(selected, /msvc-runtime|chub/);
+  }
+  assert.equal(existsSync(join(cwd, "msvc-runtime")), false);
   console.log(pack.filename, pack.integrity, pack.files.length, "files");
   // Only run live builds under existing rights to the selected Microsoft products.
   if (process.argv.includes("--live") || process.argv.includes("--live-v143")) {

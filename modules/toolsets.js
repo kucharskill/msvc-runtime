@@ -62,6 +62,25 @@ Use only under applicable Microsoft Visual Studio and Windows SDK terms.
 The Express 2012 trial lasts 30 days. Reinstalling does not extend it.`;
 }
 
+const descriptions = {
+  cl: "C/C++ compiler", link: "Linker", lib: "Library manager",
+  dumpbin: "Binary file inspector", editbin: "Binary file editor",
+  ml: "x86 assembler", ml64: "x64 assembler", nmake: "Build automation",
+  cvtres: "Resource converter", rc: "Resource compiler", mt: "Manifest tool",
+};
+
+export function toolsetHelp(spec) {
+  const { version, arch, sdk, tools } = spec;
+  return [
+    `MSVC ${version} | ${arch} | Windows SDK ${sdk}`, "",
+    "Available tools:",
+    ...[...tools.keys()].map(name => "  " + (name + ".exe").padEnd(15) + descriptions[name]),
+    "", "Warning: To display native help, replace --help with the tool name followed by /?.",
+    "", "Example arguments:",
+    "  cl /?", "  link /?", "  dumpbin /?",
+  ].join("\n");
+}
+
 export function parse([version, ...args]) {
   const variants = versions.get(version);
   if (!variants) throw Error("Expected a supported toolset (" + [...versions.keys()].join(", ") + "). See --help.");
@@ -80,6 +99,7 @@ export function parse([version, ...args]) {
     }
     const spec = arch === undefined ? variants[0] : variants.find(item => item.arch === arch);
     if (!spec) throw Error("Unsupported architecture for " + version + ": " + arch);
+    if ((token === "--help" || token === "-h") && !args.length) return { spec, help: true };
     if (token === "--") {
       if (!args[0]) throw Error("Expected a command after --.");
       return { spec, reinstall, command: args.shift(), args };
