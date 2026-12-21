@@ -76,6 +76,37 @@ test("reject wrong ranges, missing bytes, redirects and altered content", async 
   for (const code of [200, 302, 416]) await assert.rejects(run("xyz", code), /range/);
 });
 
+test("download timeout resets on data and identifies a stalled request", async t => {
+  const signal = new AbortController().signal;
+  const item = { url: "https://example.invalid/test.cab", size: 2,
+    sha256: createHash("sha256").update("ab").digest("hex") };
+  let now = 0, deadline, expire;
+  t.mock.method(globalThis, "setTimeout", (callback, delay) => {
+    assert.equal(delay, 120_000);
+    expire = callback;
+    deadline = now + delay;
+    return { refresh() { deadline = now + delay; } };
+  });
+  const request = async (_, { signal }) => ({
+    status: 200, headers: new Headers({ "content-length": "2" }),
+    body: (async function* () {
+      for (const byte of ["a", "b"]) {
+        now += 90_000;
+        if (now >= deadline) expire();
+        signal.throwIfAborted();
+        yield Buffer.from(byte);
+      }
+    })(),
+  });
+  const sizes = [];
+  assert.equal((await download({}, item, signal, request, n => sizes.push(n))).toString(), "ab");
+  assert.deepEqual(sizes, [1, 1]);
+  await assert.rejects(download({}, item, signal, async (_, { signal }) => {
+    expire();
+    signal.throwIfAborted();
+  }), /No data for 120 seconds: test.cab/);
+});
+
 async function fixture(t) {
   await mkdir(".tmp", { recursive: true });
   const temp = await mkdtemp(resolve(".tmp", "fixture-"));
@@ -86,6 +117,27 @@ async function fixture(t) {
   const signal = new AbortController().signal;
   return { base, spec: { media: { digest: await digest(temp, signal) } }, install, signal };
 }
+
+test("installation is silent for 30 seconds and reports progress only on stderr", async t => {
+  const cfg = await fixture(t);
+  const lines = [];
+  t.mock.method(console, "error", line => lines.push(line));
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  Object.assign(cfg.spec, { version: "v143", arch: "x64" });
+  cfg.spec.media.catalog = [{ size: 2000000 }, { size: 1000000 }];
+  await ensure({ ...cfg, install: async (spec, root, work, signal, progress) => {
+    progress(1000000);
+    t.mock.timers.tick(29999);
+    assert.equal(lines.length, 0);
+    t.mock.timers.tick(1);
+    progress(2000000);
+    t.mock.timers.tick(30000);
+    await cfg.install(spec, root);
+  } });
+  t.mock.timers.tick(30000);
+  assert.deepEqual(lines, ["[msvc v143x64] Downloading 1.0 / 3.0 MB",
+    "[msvc v143x64] Extracting and verifying files", "[msvc v143x64] Ready"]);
+});
 
 test("simultaneous cold starts install once and a week-old cache stays offline", async t => {
   const cfg = await fixture(t);

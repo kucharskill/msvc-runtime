@@ -1,7 +1,7 @@
 {
   "digests": {
-    "x64": "3ba7710e7e0f172b00b9d599bfa5496e50d358db45ca3a22d543be4e94fe38d8",
-    "x86": "423596237c648abca506d1b1ed56c34505ee199adbac46891993510f7a30db55"
+    "x64": "3611cea10e881380802b46692586dac98d14aba740971c3faa07c9e813c5a806",
+    "x86": "873e67f2d8e9a9e088c0c3b3e4be4dddb8432310c03cfb16525960a4c0dbc16d"
   },
   "catalog": [
     {
@@ -204,6 +204,102 @@
       "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/d29d5bd117b1b3a4485a9172d57180417adcb47e004d492b47e031d4c2933dd5/Microsoft.VC.14.44.17.14.CRT.x86.Store.base.vsix",
       "sha256": "d29d5bd117b1b3a4485a9172d57180417adcb47e004d492b47e031d4c2933dd5",
       "size": 27059639
+    },
+    {
+      "arch": "all",
+      "sha256": "e85173a7210a2f5ff98ae42de51ac39c460bee1dfdd2fb6cf0606ee85f790010",
+      "size": 8252046,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/22d9a522-c856-49ae-8dac-657f20f0b815/e85173a7210a2f5ff98ae42de51ac39c460bee1dfdd2fb6cf0606ee85f790010/Microsoft.VisualCpp.DIA.SDK.vsix",
+      "paths": {
+        "x86": [
+          "Contents/DIA%20SDK/include",
+          "Contents/DIA%20SDK/idl",
+          "Contents/DIA%20SDK/lib/diaguids.lib",
+          "Contents/DIA%20SDK/bin/msdia140.dll"
+        ],
+        "x64": [
+          "Contents/DIA%20SDK/include",
+          "Contents/DIA%20SDK/idl",
+          "Contents/DIA%20SDK/lib/amd64/diaguids.lib",
+          "Contents/DIA%20SDK/bin/amd64/msdia140.dll"
+        ]
+      },
+      "rename": {
+        "from": "DIA%20SDK",
+        "to": "DIA SDK"
+      }
+    },
+    {
+      "arch": "x86",
+      "sha256": "f9f473532d5e52a0853b439719ab589eac1ba2624968877c6c358fdcdfb9f3db",
+      "size": 32050951,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/f9f473532d5e52a0853b439719ab589eac1ba2624968877c6c358fdcdfb9f3db/Microsoft.VC.14.44.17.14.MFC.X86.Debug.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "8dbcf8fa1974836d9c9c174e6a84e0a658c3222939575428ceac2f1df01bb48f",
+      "size": 30073125,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/8dbcf8fa1974836d9c9c174e6a84e0a658c3222939575428ceac2f1df01bb48f/Microsoft.VC.14.44.17.14.MFC.X86.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "f974d76233ac55f8de62aaadfcb2318726ebb6c6fb936063519e187245cd3930",
+      "size": 35431556,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/f974d76233ac55f8de62aaadfcb2318726ebb6c6fb936063519e187245cd3930/Microsoft.VC.14.44.17.14.MFC.X64.Debug.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "40275c2d5ddcf5e258c122b976e73d5724e0e0f1a3cbb0f602dc701b20c6eb94",
+      "size": 33035698,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/40275c2d5ddcf5e258c122b976e73d5724e0e0f1a3cbb0f602dc701b20c6eb94/Microsoft.VC.14.44.17.14.MFC.X64.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "4f6f2ea814c05045695148b442ca6ebb6f0ba000f1c6548c0310c9d98bb2505d",
+      "size": 33204846,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/4f6f2ea814c05045695148b442ca6ebb6f0ba000f1c6548c0310c9d98bb2505d/Microsoft.VC.14.44.17.14.MFC.MBCS.X64.Debug.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "1578af6460697d36fcb7d87e8f64bf4617902875c24a2ae8f40b5545e4bde3d0",
+      "size": 30386789,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/1578af6460697d36fcb7d87e8f64bf4617902875c24a2ae8f40b5545e4bde3d0/Microsoft.VC.14.44.17.14.MFC.MBCS.X64.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "5ae248de12593b070b7c991d3f5a5268113a4a516e9a9c335711babbc446aabc",
+      "size": 29558730,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/5ae248de12593b070b7c991d3f5a5268113a4a516e9a9c335711babbc446aabc/Microsoft.VC.14.44.17.14.MFC.MBCS.Debug.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "358341e0a5359b4c6534cf3219e6324e1d1f5022e0499e1b04a1061ad97effe3",
+      "size": 27363214,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/358341e0a5359b4c6534cf3219e6324e1d1f5022e0499e1b04a1061ad97effe3/Microsoft.VC.14.44.17.14.MFC.MBCS.base.vsix"
+    },
+    {
+      "arch": "all",
+      "sha256": "9f2fd973b26765c378aa2990a0d7b8296b8cb2b5f8f3ac203dbb9539cff0b8ec",
+      "size": 2413989,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/9f2fd973b26765c378aa2990a0d7b8296b8cb2b5f8f3ac203dbb9539cff0b8ec/Microsoft.VC.14.44.17.14.MFC.Headers.base.vsix"
+    },
+    {
+      "arch": "x86",
+      "sha256": "a5d98b99d8d874be29532e26f9b6cf40f961d8b019a60aa13bfb42114a928563",
+      "size": 857145,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/a5d98b99d8d874be29532e26f9b6cf40f961d8b019a60aa13bfb42114a928563/Microsoft.VC.14.44.17.14.ATL.X86.base.vsix"
+    },
+    {
+      "arch": "x64",
+      "sha256": "6dd0b7f8079c654db2b8fdaebc74900e8418b5204914a77bde93a5b01ac0998c",
+      "size": 809804,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/6dd0b7f8079c654db2b8fdaebc74900e8418b5204914a77bde93a5b01ac0998c/Microsoft.VC.14.44.17.14.ATL.X64.base.vsix"
+    },
+    {
+      "arch": "all",
+      "sha256": "f8d375a254b6cfdbe0e7dc4fe7342d6212052068eb6394070dd932c815adb500",
+      "size": 585841,
+      "url": "https://download.visualstudio.microsoft.com/download/pr/d2fa077f-a814-4fb2-b903-1fca7658d17e/f8d375a254b6cfdbe0e7dc4fe7342d6212052068eb6394070dd932c815adb500/Microsoft.VC.14.44.17.14.ATL.Headers.base.vsix"
     }
   ],
   "hashes": {

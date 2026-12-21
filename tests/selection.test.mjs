@@ -52,18 +52,18 @@ test("main help preserves the compiler version patterns and lists each tool once
   }
 });
 
-test("help lists Professional libraries and download commands only for matching targets", () => {
+test("help lists shared libraries and download commands only for matching targets", () => {
   const main = usage();
   for (const [version, arch] of variants) {
     const id = version + arch;
     const selected = toolsetHelp(parse([id, "--help"]).spec);
     for (const name of ["DIA SDK", "ATL", "MFC"]) {
       assert.ok(main.includes(name));
-      assert.equal(selected.includes(name), version === "v110");
+      assert.ok(selected.includes(name));
     }
     const command = id + " --reinstall info";
-    assert.equal(main.includes(command), version === "v110");
-    assert.deepEqual(selected.match(/v\d+x\d+ --reinstall info/g) ?? [], version === "v110" ? [command] : []);
+    assert.ok(main.includes(command));
+    assert.deepEqual(selected.match(/v\d+x\d+ --reinstall info/g) ?? [], [command]);
   }
 });
 
@@ -145,17 +145,30 @@ for (const [version, arch] of variants) {
     assert.ok(env.LIB.includes(join(root, spec.lib)));
     assert.ok(env.INCLUDE.includes(join(sdkRoot, spec.headers[0])));
     assert.ok(executable(spec, setup, "rc").startsWith(sdkRoot));
-    if (version === "v110") {
-      const target = arch === "x64" ? "amd64" : "";
-      assert.equal(info.dia, null);
-      assert.equal(info.atlmfc, null);
-      assert.equal(env.DIA_SDK, undefined);
-      assert.equal(executable(spec, setup, "nmake"), join(root, "VC/bin/nmake.exe"));
-      const dll = join(root, "DIA SDK/bin", target, "msdia110.dll");
-      await mkdir(dirname(dll), { recursive: true });
-      await writeFile(dll, "ok");
-      assert.equal(details(spec, setup).dia.dll, dll);
-    }
+    const target = arch === "x64" ? "amd64" : "";
+    assert.equal(info.dia, null);
+    assert.equal(info.atlmfc, null);
+    assert.equal(env.DIA_SDK, undefined);
+    const vcRoot = version === "v110" ? "VC" : "VC/Tools/MSVC/14.44.35207";
+    const dll = join(root, "DIA SDK/bin", target, version === "v110" ? "msdia110.dll" : "msdia140.dll");
+    const include = join(root, vcRoot, "atlmfc/include");
+    const lib = join(root, vcRoot, "atlmfc/lib", version === "v110" ? target : arch);
+    for (const dir of [dirname(dll), include, lib]) await mkdir(dir, { recursive: true });
+    await writeFile(dll, "ok");
+    await writeFile(join(include, "atlbase.h"), "ok");
+    await writeFile(join(lib, "atls.lib"), "ok");
+    assert.deepEqual(details(spec, setup).atlmfc, { include, lib, atl: true, mfc: false });
+    await writeFile(join(include, "afxwin.h"), "ok");
+    await writeFile(join(lib, "uafxcw.lib"), "ok");
+    const full = details(spec, setup);
+    assert.equal(full.dia.dll, dll);
+    assert.deepEqual(full.atlmfc, { include, lib, atl: true, mfc: true });
+    const child = environment(spec, setup, {});
+    assert.equal(child.DIA_SDK, join(root, "DIA SDK"));
+    assert.ok(child.PATH.split(";").includes(dirname(dll)));
+    for (const dir of [include, full.dia.include]) assert.ok(child.INCLUDE.split(";").includes(dir));
+    for (const dir of [lib, full.dia.lib]) assert.ok(child.LIB.split(";").includes(dir));
+    assert.equal(child.LIB, child.LIBPATH);
     for (const file of [executable(spec, setup, "cl"), executable(spec, setup, "link")]) {
       await writeFile(file, "different compiler");
       assert.equal(detect(), undefined);
@@ -197,6 +210,15 @@ test("v143 uses pinned Microsoft packages for exactly one target", async () => {
   for (const arch of ["x64", "x86"]) {
     const { spec } = parse(["v143" + arch, "info"]);
     const groups = mapping(await readFile(spec.layout, "utf8"));
+    const packages = spec.media.catalog.map(item => item.url.split("/").at(-1));
+    for (const component of ["ATL", "MFC"]) {
+      assert.ok(packages.some(name => name.endsWith(component + ".Headers.base.vsix")));
+      assert.ok(packages.some(name => name.endsWith(component + "." + arch.toUpperCase() + ".base.vsix")));
+    }
+    const dia = spec.media.catalog.find(item => item.url.endsWith("DIA.SDK.vsix"));
+    const target = arch === "x64" ? "amd64/" : "";
+    assert.ok(dia.paths[arch].includes("Contents/DIA%20SDK/bin/" + target + spec.diaDll));
+    assert.ok(dia.paths[arch].includes("Contents/DIA%20SDK/lib/" + target + "diaguids.lib"));
     const paths = new Set();
     for (const item of spec.media.catalog) {
       assert.ok(item.arch === "all" || item.arch === arch);

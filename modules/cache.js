@@ -91,19 +91,32 @@ export async function ensure({ base, spec, reinstall, signal, install = prepare 
     const work = join(base, "work-" + id);
     const draft = join(base, id + ".tmp");
     await mkdir(root);
+    const total = spec.media.catalog?.reduce((sum, item) => sum + item.size, 0) ?? 0;
+    const label = "[msvc " + spec.version + spec.arch + "] ";
+    let received = 0, reported = false;
+    const timer = setInterval(() => {
+      reported = true;
+      console.error(label + (received < total
+        ? "Downloading " + (received / 1e6).toFixed(1) + " / " + (total / 1e6).toFixed(1) + " MB"
+        : "Extracting and verifying files"));
+    }, 30_000);
     try {
       await mkdir(work);
-      await install(spec, root, work, signal);
+      await install(spec, root, work, signal, bytes => { received += bytes; });
       await remove(work);
       if (await digest(root, signal) !== spec.media.digest) throw Error("Installed files failed verification.");
       await writeFile(draft, id, { flag: "wx" });
       signal.throwIfAborted();
       // Existing children can still use the previous generation.
       await rename(draft, pointer);
+      if (reported) console.error(label + "Ready");
       return root;
     } catch (error) {
+      clearInterval(timer);
       await Promise.all([remove(root), remove(work), remove(draft)]);
       throw error;
+    } finally {
+      clearInterval(timer);
     }
   } finally {
     release();

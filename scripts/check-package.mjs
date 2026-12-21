@@ -25,6 +25,20 @@ function success(result) {
   return result.stdout.trim();
 }
 
+function machine(path) {
+  const image = readFileSync(path);
+  return image.readUInt16LE(image.readUInt32LE(60) + 4);
+}
+
+function checkLibraries(info) {
+  assert.equal(machine(info.dia.dll), info.arch === "x64" ? 0x8664 : 0x14c);
+  assert.ok(info.atlmfc.atl && info.atlmfc.mfc);
+  for (const file of [join(info.dia.include, "dia2.h"), join(info.dia.lib, "diaguids.lib"),
+    join(info.atlmfc.include, "afxwin.h"), join(info.atlmfc.lib, "atls.lib"),
+    join(info.atlmfc.lib, "uafxcw.lib"), ...Object.values(info.tools)])
+    assert.ok(existsSync(file), file);
+}
+
 try {
   writeFileSync(join(cwd, "package.json"), '{"name":"consumer","private":true}');
   const [pack] = Object.values(JSON.parse(success(run(process.execPath,
@@ -86,6 +100,7 @@ try {
       env.NODE_OPTIONS = '--require="' + preload.replaceAll("\\", "/") + '"';
       const cached = info();
       assert.equal(cached.source, "cache");
+      checkLibraries(cached);
       assert.equal(dirname(cached.root), join(cwd, "msvc-runtime/v143", arch, "sdk-10.0.26100.0"));
       env.BLOCK_DOWNLOADS = "1";
       success(cli(...args, "cl", "/EHsc", "test.cpp"));
@@ -104,10 +119,6 @@ try {
     success(cli(...x64, "cl", "/c", "/EHsc", "test.cpp"));
     success(cli(...x64, "link", "test.obj"));
     const exe = join(cwd, "test.exe");
-    const machine = path => {
-      const image = readFileSync(path);
-      return image.readUInt16LE(image.readUInt32LE(60) + 4);
-    };
     assert.equal(machine(exe), 0x8664);
     assert.equal(success(run(exe, [])), "170050727 8 1");
     rmSync(exe);
@@ -128,12 +139,7 @@ try {
     const info = () => JSON.parse(success(cli("v110x86", "info")));
     const old = info();
     assert.equal(old.arch, "x86");
-    for (const info of [old, target]) {
-      assert.equal(machine(info.dia.dll), info.arch === "x64" ? 0x8664 : 0x14c);
-      for (const file of [join(info.dia.include, "dia2.h"), join(info.dia.lib, "diaguids.lib"),
-        join(info.atlmfc.include, "afxwin.h"), join(info.atlmfc.lib, "atls.lib"), ...Object.values(info.tools)])
-        assert.ok(existsSync(file), file);
-    }
+    for (const info of [old, target]) if (info.source === "cache") checkLibraries(info);
     if (old.source === "cache") {
       assert.equal(dirname(old.root), join(cwd, "msvc-runtime/v110/x86/sdk-8.0"));
       const past = new Date(Date.now() - 7 * 86400000);
@@ -160,6 +166,7 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     checkProgram();
     assert.notEqual(info().root, old.root);
     assert.equal(info().source, "cache");
+    checkLibraries(info());
     console.log("Verified x86 cl, link, PE, WinAPI, offline reuse, exit codes, rollback and reinstall.");
   }
   copyFileSync(archive, join(tmp, pack.filename));

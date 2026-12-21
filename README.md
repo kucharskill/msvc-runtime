@@ -61,14 +61,16 @@ Put wrapper options before the tool name. The `.exe` suffix is optional. All arg
 | `v110x64 --reinstall cl /EHsc test.cpp` | Download and verify a fresh private copy and use it for this build. |
 | `v110x86 -- cmd.exe` | Open a command prompt configured for v110. Type `exit` to leave. |
 
-`info` shows a path for each available executable and `null` for missing ones. For v110, it also reports DIA SDK and ATL/MFC paths. Use `dia.dll` for the target-specific `msdia110.dll`. The CLI sets `DIA_SDK` for the child process and leaves COM registration unchanged.
+`info` shows a path for each available executable and `null` for missing ones. All four downloads include DIA SDK, ATL and MFC. Use `dia.dll` in the JSON output to locate the target-specific DLL. The CLI sets `DIA_SDK` for the child process and leaves COM registration unchanged. On a system installation, `dia` and `atlmfc` can be `null`. If only one of ATL and MFC is installed, check `atlmfc.atl` and `atlmfc.mfc`.
 
 ## Downloads and offline use
 
 The CLI checks `%TEMP%\msvc-runtime` first for the selected toolset and target. If there is no verified copy, it looks for the requested tool in a matching system installation. For example, `v110x86 cl` can use Express without DIA, ATL or MFC. If a supported executable is missing, the CLI downloads the full set for that target from Microsoft. Subsequent commands for the same ID use that cached copy.
 
+After 30 seconds, the CLI reports download and verification progress on stderr every 30 seconds. Each request times out after 120 seconds without data.
+
 A complete cached toolset works offline without periodic checks. If npm has also cached the CLI, replace `--prefer-online` with `--offline` to skip npm network requests.
 
-`--reinstall` downloads a fresh copy and uses it for that command. If the download fails, the previous copy stays available. For example, run `v110x86 --reinstall info` to prepare Professional if your project needs DIA, ATL or MFC. The CLI does not inspect your source or retry failed builds.
+`--reinstall` downloads a fresh copy and uses it for that command. If the download fails, the previous copy stays available. If your installation lacks DIA, ATL or MFC, run `<id> --reinstall info` with the target you need, for example `v143x64 --reinstall info`. The CLI does not inspect your source or retry failed builds.
 
 The toolsets support native desktop builds. They exclude the Visual Studio IDE and MSBuild.

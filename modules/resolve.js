@@ -34,22 +34,21 @@ function roots(paths) {
 
 // Discovery only reads local metadata. Never execute an unverified cl from PATH.
 export function locations(spec, env = process.env) {
-  const old = spec.version === "v110";
   const pf = env["ProgramFiles(x86)"] || env.ProgramFiles;
   const vs = [env.VSINSTALLDIR];
   const sdk = [env.WindowsSdkDir];
   if (env.VCINSTALLDIR) vs.push(join(env.VCINSTALLDIR, ".."));
-  if (env.VCToolsInstallDir && !old) vs.push(join(env.VCToolsInstallDir, "../../../.."));
-  if (old) {
-    if (env.VS110COMNTOOLS) vs.push(join(env.VS110COMNTOOLS, "../.."));
-    vs.push(registry("VisualStudio\\SxS\\VS7", "11.0"), join(pf, "Microsoft Visual Studio 11.0"));
-    sdk.push(registry("Microsoft SDKs\\Windows\\v8.0", "InstallationFolder"));
+  if (env.VCToolsInstallDir && spec.year) vs.push(join(env.VCToolsInstallDir, "../../../.."));
+  if (spec.commonTools) {
+    if (env[spec.commonTools]) vs.push(join(env[spec.commonTools], "../.."));
+    vs.push(registry("VisualStudio\\SxS\\VS7", spec.vs), join(pf, "Microsoft Visual Studio " + spec.vs));
+    sdk.push(registry("Microsoft SDKs\\Windows\\v" + spec.sdk, "InstallationFolder"));
   } else {
     const where = join(pf, "Microsoft Visual Studio/Installer/vswhere.exe");
     if (existsSync(where)) vs.push(...query(where, ["-all", "-products", "*", "-utf8", "-property", "installationPath"]).split(/\r?\n/));
     for (const folder of [pf, env.ProgramW6432 || env.ProgramFiles].filter(Boolean))
       for (const edition of ["BuildTools", "Community", "Professional", "Enterprise"])
-        vs.push(join(folder, "Microsoft Visual Studio/2022", edition));
+        vs.push(join(folder, "Microsoft Visual Studio", spec.year, edition));
   }
   for (const entry of (env.PATH || "").split(delimiter)) {
     const path = entry.replace(/^"|"$/g, "").replaceAll("\\", "/").replace(/\/+$/, "");
@@ -57,8 +56,8 @@ export function locations(spec, env = process.env) {
       if (path.toLowerCase().endsWith("/" + suffix.toLowerCase())) list.push(path.slice(0, -suffix.length));
     }
   }
-  sdk.push(registry("Windows Kits\\Installed Roots", old ? "KitsRoot" : "KitsRoot10"),
-    join(pf, "Windows Kits", old ? "8.0" : "10"));
+  sdk.push(registry("Windows Kits\\Installed Roots", spec.kitsKey),
+    join(pf, "Windows Kits", spec.kits));
   return { vs: roots(vs), sdk: roots(sdk) };
 }
 
@@ -131,10 +130,7 @@ export async function resolveRuntime({ spec, tool, reinstall, signal }, discover
 export function details(spec, installation) {
   const { version, arch, sdk, compiler } = spec;
   const { root, sdkRoot } = installation;
-  const terms = version === "v110"
-    ? [join(root, "professional/1033/License.htm"), join(root, "Licenses/sdk_license.rtf")]
-    : ["https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/",
-      join(sdkRoot, "Licenses", sdk, "sdk_license.rtf")];
+  const terms = spec.terms(root, sdkRoot);
   const tools = {};
   for (const name of spec.tools.keys()) {
     const path = executable(spec, installation, name);
