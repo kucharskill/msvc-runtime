@@ -1,0 +1,145 @@
+{
+  "url": "https://download.microsoft.com/download/1/F/5/1F519CC5-0B90-4EA3-8159-33BFB97EF4D9/VS2012_WDX_ENU.iso",
+  "length": 637313024,
+  "digest": "6a8bb070aecb2211fb50e886a1c29b84bb9fd5cc781d48dddf41cf1a26d6e4cb",
+  "catalog": [
+    {
+      "name": "packages/Windows_SDK/07a57cdb41ba28cced14005f087267be.cab",
+      "start": 143230976,
+      "size": 67390,
+      "sha256": "43e8a16d837d35adcfd7472ff4f70743d3abcdcdc2cafa1a78e69f9bc85e72d9"
+    },
+    {
+      "name": "packages/Windows_SDK/2e876dd22fa5e6785f137e3422dd50ec.cab",
+      "start": 146855936,
+      "size": 9264363,
+      "sha256": "26ec1948fa8e39f8fd5c04a8f45296f83e3396ce9dfd5c2a3291877bc936f54c"
+    },
+    {
+      "name": "packages/Windows_SDK/4fe4c8b88812f5339018c0eef95acdb9.cab",
+      "start": 156135424,
+      "size": 972273,
+      "sha256": "8a09e2e4f85fad07f57fa00abf08db3820f10c6c9adc45d0703447e9d2246091"
+    },
+    {
+      "name": "packages/Windows_SDK/53174a8154da07099db041b9caffeaee.cab",
+      "start": 157108224,
+      "size": 17290023,
+      "sha256": "ea881b8a7c781f420fe5b2592c56d061f58e4a64d24f81b391a16226b70873dd"
+    },
+    {
+      "name": "packages/Windows_SDK/766c0ffd568bbb31bf7fb6793383e24a.cab",
+      "start": 212516864,
+      "size": 1756844,
+      "sha256": "e87aba2b5705c9c06872d0aaab588b8f6bbe0c8b09503b24aec37c7e84cb43b5"
+    },
+    {
+      "name": "packages/Windows_SDK/8125ee239710f33ea485965f76fae646.cab",
+      "start": 214274048,
+      "size": 2765205,
+      "sha256": "36146653a9aebed4a3a2f030c2f0f7703ff785c867e4e1455b6e05c614f7604d"
+    },
+    {
+      "name": "packages/Windows_SDK/c1c7e442409c0adbf81ae43aa0e4351f.cab",
+      "start": 226787328,
+      "size": 585097,
+      "sha256": "20d7428ad6b566150e68952ce85f2cc1459655310d67f7c9d7df7ca5eff9e7e2"
+    },
+    {
+      "name": "packages/Windows_SDK/e10768bb6e9d0ea730280336b697da66.cab",
+      "start": 236306432,
+      "size": 2387560,
+      "sha256": "63120d48f5d617a7beab826ecaa83a16bb3c321861ec465918bb1956848cb088"
+    },
+    {
+      "name": "packages/Windows_SDK/e3d1b35aecfccda1b4af6fe5988ac4be.cab",
+      "start": 238694400,
+      "size": 8068858,
+      "sha256": "1cb220e0b87c59f1f1bc168dec8d314e9d3836e52a27831579edeecea6f410cd"
+    },
+    {
+      "name": "packages/vcRuntimeMinimum_x86/cab1.cab",
+      "start": 433661952,
+      "size": 809628,
+      "sha256": "311712000591019600f619210c9a19623586cde6f016ce621d700fe68004f7ed"
+    },
+    {
+      "name": "packages/vc_compilerCore86/vc_CompilerCore86.cab",
+      "start": 434624512,
+      "size": 13519755,
+      "sha256": "283c94426aed63d13360bb7939a989003e1fe5663deffb269e70871e3cd8f349"
+    },
+    {
+      "name": "packages/vc_compilerCore86res/vc_CompilerCore86Res.cab",
+      "start": 448485376,
+      "size": 309656,
+      "sha256": "f29163d77d95600854613e3a410760965b564aea21feff71655613b146d7105f"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab1.cab",
+      "start": 448964608,
+      "size": 4517138,
+      "sha256": "0ff4aaeaac7bb04127898360c05c4d1b0dd022033b7e39d2e17de3552c994963"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab2.cab",
+      "start": 493402112,
+      "size": 3611384,
+      "sha256": "04772606330c58380be48cc6ae1530f8c20795a88b5202bb5e7ffcdb4fab8a19"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab3.cab",
+      "start": 497014784,
+      "size": 3769127,
+      "sha256": "03a0c2b86977754e2c73267a1b0678f1109f6679b33df943ddcbdc156ffd61c7"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab4.cab",
+      "start": 500785152,
+      "size": 2812812,
+      "sha256": "29eb11df27ca7a673273333ff5c8858bf2fbc6ef1744ac52a9ef5281b31e4832"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab6.cab",
+      "start": 507127808,
+      "size": 4351232,
+      "sha256": "2da8911c2603b4cff0da5a807074036fca57594309e07bfff5582394e6cd9e06"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab7.cab",
+      "start": 511479808,
+      "size": 4557548,
+      "sha256": "afc8a2c49ad56bda559b465764a22a7dfe9f5802cf7cf4649ae359fee8730527"
+    },
+    {
+      "name": "packages/vc_librarycore86/cab9.cab",
+      "start": 525742080,
+      "size": 11321862,
+      "sha256": "d925cd854740dd555862e4d20d94375bf1df46a7881f041208975e29882c5987"
+    },
+    {
+      "name": "packages/wdexpress/core/cab1.cab",
+      "start": 565929984,
+      "size": 14682829,
+      "sha256": "8c8e22e7e9048c1a3a7368d8107422c011d615b0a4707d6d98a709171c7ec8ec"
+    },
+    {
+      "name": "packages/wdexpress/core/cab2.cab",
+      "start": 580614144,
+      "size": 13893676,
+      "sha256": "6d54bb54c51913ca743debaee17454074a3e12b7ca29d7aa171b8c9ba0153cef"
+    },
+    {
+      "name": "packages/wdexpress/core/cab4.cab",
+      "start": 609112064,
+      "size": 12594053,
+      "sha256": "268733041561b316bd4adeeac9a65f3fb174f7b64a7fbf1d5730488afc16f62f"
+    },
+    {
+      "name": "packages/wdexpress/resource/cab1.cab",
+      "start": 625123328,
+      "size": 3393871,
+      "sha256": "324fdc293cc6d4e519bff14e89d5e53a694fb343ea55b409b5db3b7336eba288"
+    }
+  ]
+}

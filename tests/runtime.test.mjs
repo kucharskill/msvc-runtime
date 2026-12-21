@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile, utimes } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { parse, environment } from "../modules/toolsets.js";
+import { ensure, digest } from "../modules/cache.js";
+import { cabinet, mapping } from "../modules/media.js";
+
+const { spec } = parse(["v110", "info"]);
+test("select exactly one variant and stop parsing at the command", () => {
+  const args = ["/c", "a b.cpp", "--arch", "arm", "--reinstall", "--", ""];
+  assert.deepEqual(parse(["v110", "--arch", "x86", "CL.exe", ...args]),
+    { spec, reinstall: false, tool: "cl", args });
+  assert.deepEqual(parse(["v110", "--reinstall", "--", "cmd.exe", ...args]),
+    { spec, reinstall: true, command: "cmd.exe", args });
+  for (const invalid of ["", "cl", "v110", "v111 cl", "v110 --arch x64 cl", "v110 --arch",
+    "v110 --arch x86 --arch x86 cl", "v110 --", "v110 info foo", "v110 ../cl", "v110 --unknown link"])
+    assert.throws(() => parse(invalid.split(" ")));
+});
+
+test("replace inherited build paths without touching the caller", () => {
+  const env = Object.freeze({ Path: "other", Lib: "old", Include: "old", libpath: "old", X: "keep",
+    VCToolsInstallDir: "other", WindowsSDKVersion: "10" });
+  const child = environment(spec, "C:\\test dir", env);
+  assert.match(child.PATH, /^C:\\test dir\\VC\\bin;.*;other$/);
+  assert.equal(child.X, "keep");
+  assert.equal(child.WindowsSDKVersion, "8.0\\");
+  assert.equal(child.VCToolsInstallDir, undefined);
+  assert.ok(!Object.values(child).includes("old"));
+  assert.equal(child.LIB, child.LIBPATH);
+  assert.equal(child.Path, undefined);
+});
+
+test("catalog covers each destination once and stays within the pinned ISO", async () => {
+  const groups = mapping(await readFile(spec.layout, "utf8"));
+  const paths = new Set();
+  assert.equal(groups.size, spec.media.catalog.length);
+  assert.equal(new URL(spec.media.url).origin, "https://download.microsoft.com");
+  for (const item of spec.media.catalog) {
+    assert.ok(item.start > 0 && item.start + item.size <= spec.media.length);
+    assert.match(item.sha256, /^[a-f0-9]{64}$/);
+    for (const [, path] of groups.get(item.start)) {
+      assert.ok(!paths.has(path.toLowerCase()));
+      paths.add(path.toLowerCase());
+    }
+  }
+  for (const path of ["vc/bin/cl.exe", "vc/bin/link.exe", "vc/include/iostream", "vc/lib/libcmt.lib",
+    "sdk/include/um/windows.h", "sdk/lib/win8/um/x86/kernel32.lib"]) assert.ok(paths.has(path));
+  assert.throws(() => mapping("[1]\nk ../escape"));
+});
+
+test("reject wrong ranges, missing bytes, redirects and altered content", async () => {
+  const signal = new AbortController().signal;
+  const item = { start: 1, size: 3, sha256: createHash("sha256").update("xyz").digest("hex") };
+  const media = { url: "https://example.invalid", length: 9 };
+  function run(data, status = 206, range = "bytes 1-3/9") {
+    return cabinet(media, item, signal, async (url, options) => {
+      assert.equal(url, media.url);
+      assert.equal(options.redirect, "error");
+      assert.equal(options.headers.Range, "bytes=1-3");
+      return new Response(data, { status, headers: { "content-length": 3, "content-range": range } });
+    });
+  }
+  assert.equal((await run("xyz")).toString(), "xyz");
+  await assert.rejects(run("abc"), /Integrity/);
+  await assert.rejects(run("xy"), /Integrity/);
+  await assert.rejects(run("xyz", 206, "bytes 0-2/9"), /range/);
+  for (const code of [200, 302, 416]) await assert.rejects(run("xyz", code), /range/);
+});
+
+async function fixture(t) {
+  await mkdir(".tmp", { recursive: true });
+  const temp = await mkdtemp(resolve(".tmp", "fixture-"));
+  t.after(() => rm(temp, { recursive: true, force: true, maxRetries: 5 }));
+  const base = join(temp, "cache");
+  const install = async (_, root) => writeFile(join(root, "tool"), "ok");
+  await install(null, temp);
+  const signal = new AbortController().signal;
+  return { base, spec: { media: { digest: await digest(temp, signal) } }, install, signal };
+}
+
+test("simultaneous cold starts install once and a week-old cache stays offline", async t => {
+  const cfg = await fixture(t);
+  let calls = 0;
+  const start = () => ensure({ ...cfg, install: async (...args) => {
+    calls++;
+    await sleep(50);
+    await cfg.install(...args);
+  } });
+  const roots = await Promise.all([start(), start(), start()]);
+  assert.equal(new Set(roots).size, 1);
+  const old = new Date(Date.now() - 7 * 86400000);
+  await utimes(join(cfg.base, "current"), old, old);
+  await utimes(join(roots[0], "tool"), old, old);
+  assert.equal(await start(), roots[0]);
+  assert.equal(calls, 1);
+});
+
+test("recover missing, modified and injected files, then force a new generation", async t => {
+  const cfg = await fixture(t);
+  let root = await ensure(cfg);
+  for (const mutate of [file => rm(file), file => writeFile(file, "no"), file => writeFile(file + ".dll", "no")]) {
+    await mutate(join(root, "tool"));
+    const next = await ensure(cfg);
+    assert.notEqual(next, root);
+    root = next;
+  }
+  const next = await ensure({ ...cfg, reinstall: true });
+  assert.notEqual(next, root);
+  assert.equal(await readFile(join(root, "tool"), "utf8"), "ok");
+  assert.equal(await ensure(cfg), next);
+});
+
+test("failed, corrupt and cancelled reinstall leave the working copy intact", async t => {
+  const cfg = await fixture(t);
+  const root = await ensure(cfg);
+  const controller = new AbortController();
+  for (const install of [
+    async () => { throw Error("network down"); },
+    async () => {},
+    async (...args) => { await cfg.install(...args); controller.abort(); },
+  ]) {
+    await assert.rejects(ensure({ ...cfg, reinstall: true, signal: controller.signal, install }));
+    assert.equal(await ensure(cfg), root);
+    assert.equal((await readdir(cfg.base)).length, 2);
+  }
+});
