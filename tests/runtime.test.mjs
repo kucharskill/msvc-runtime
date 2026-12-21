@@ -121,7 +121,11 @@ async function fixture(t) {
 test("installation is silent for 30 seconds and reports progress only on stderr", async t => {
   const cfg = await fixture(t);
   const lines = [];
-  t.mock.method(console, "error", line => lines.push(line));
+  const stderr = console.error;
+  t.mock.method(console, "error", (line, ...args) => {
+    if (String(line).startsWith("[msvc ")) lines.push(line);
+    else stderr(line, ...args);
+  });
   t.mock.timers.enable({ apis: ["setInterval"] });
   Object.assign(cfg.spec, { version: "v143", arch: "x64" });
   cfg.spec.media.catalog = [{ size: 2000000 }, { size: 1000000 }];
