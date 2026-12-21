@@ -51,6 +51,13 @@ try {
   assert.equal(success(cli("--version")), pkg.version);
   const help = success(cli("--help"));
   assert.ok(help.startsWith("Usage: <id>"));
+  assert.ok(help.includes("--versions"));
+  const versions = success(cli("--versions")).split(/\r?\n/);
+  const targets = [...help.matchAll(/\| MSVC ([\d.]+) \| Windows SDK ([\d.]+) \| (\w+)/g)];
+  assert.ok(targets.length > 0);
+  assert.deepEqual(versions.map(line => line.split(/\s+/)), targets.map(([, compiler, sdk, id]) =>
+    [id, "MSVC", compiler, "Windows", "SDK", sdk]));
+  assert.equal(cli("--versions", "info").status, 1);
   for (const entry of ["v110 x86", "v110 x64", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
     assert.ok(help.includes(entry));
   assert.doesNotMatch(help, /Legacy:|--arch|default x86/);

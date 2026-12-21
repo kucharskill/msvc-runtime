@@ -58,6 +58,12 @@ function variant(distribution, arch) {
 const specs = distributions.flatMap(dist => Object.keys(dist.targets).map(arch => variant(dist, arch)));
 const identifiers = new Map(specs.map(spec => [spec.version + spec.arch, spec]));
 
+export function versions() {
+  const width = Math.max(...specs.map(spec => spec.compiler.length));
+  return [...identifiers].map(([id, { compiler, sdk }]) =>
+    id + "  MSVC " + compiler.padEnd(width) + "  Windows SDK " + sdk).join("\n");
+}
+
 function libraryHelp(targets) {
   return [
     "Libraries and headers included in each download:",
@@ -77,6 +83,8 @@ export function usage() {
   return `Usage: <id> [--reinstall] <tool> [args...]
        <id> [--reinstall] info
        <id> [--reinstall] -- <command> [args...]
+
+--version prints the CLI version. --versions lists supported targets without checking installations.
 
 Choose one ID (toolset and target required):
 ${list.join("\n")}

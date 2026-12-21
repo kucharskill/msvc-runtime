@@ -54,6 +54,8 @@ Put wrapper options before the tool name. The `.exe` suffix is optional. All arg
 | Arguments after `msvc-runtime` | Result |
 | --- | --- |
 | `--help` | List all supported toolsets and executables without checking installations or downloading tools. |
+| `--version` | Print the CLI package version. |
+| `--versions` | List all supported target IDs with their MSVC and Windows SDK versions without checking the system or cache or downloading tools. |
 | `v143x64 cl /?` | Show native compiler help. |
 | `v143x64 info` | Resolve the toolset and print JSON with the source (`system` or `cache`), versions and paths, including executables. |
 | `v143x64 cl /EHsc test.cpp` | Compile and link for x64. |

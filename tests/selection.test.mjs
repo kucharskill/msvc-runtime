@@ -12,7 +12,7 @@ const variants = [["v110", "x86"], ["v110", "x64"], ["v143", "x64"], ["v143", "x
 const hash = data => createHash("sha256").update(data).digest("hex");
 
 test("explicit IDs select the exact target and forward everything after the tool", () => {
-  const args = ["a b.cpp", "/?", "--reinstall", "--arch", "x64", "--", "", "--help", "info"];
+  const args = ["a b.cpp", "/?", "--reinstall", "--arch", "x64", "--", "", "--help", "--versions", "info"];
   for (const [version, arch] of variants) {
     const id = version + arch;
     const { spec } = parse([id, "info"]);
