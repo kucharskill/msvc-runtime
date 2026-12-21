@@ -52,7 +52,7 @@ async function extract(file, dest, signal) {
   const vsix = file.endsWith(".vsix");
   const tool = vsix ? "tar.exe" : "expand.exe";
   const args = vsix ? ["-xf", file, "--strip-components", "1", "-C", dest, "Contents/VC"]
-    : [file, "-F:*", dest];
+    : ["-R", file, "-F:*", dest];
   const proc = spawn(join(process.env.SystemRoot, "System32", tool), args,
     { stdio: "ignore", windowsHide: true, cwd: dest });
   const stop = () => proc.kill();

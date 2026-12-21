@@ -1,5 +1,5 @@
-import { join, delimiter, sep } from "node:path";
-import legacy from "./v110-x86.json" with { type: "json" };
+import { dirname, join, delimiter, sep } from "node:path";
+import legacy from "./v110.json" with { type: "json" };
 import modern from "./v143.json" with { type: "json" };
 
 function variant(version, arch) {
@@ -7,30 +7,30 @@ function variant(version, arch) {
   const sdk = old ? "8.0" : "10.0.26100.0";
   const sdkBin = old ? "bin/x86" : "bin/" + sdk + "/x64";
   const vc = old ? "VC" : "VC/Tools/MSVC/14.44.35207";
-  const bin = old ? "VC/bin" : vc + "/bin/Hostx64/" + arch;
-  const lib = old ? "VC/lib" : vc + "/lib/" + arch;
+  const manifest = old ? legacy : modern;
+  const cross = old && arch === "x64";
+  const bin = old ? (cross ? "VC/bin/x86_amd64" : "VC/bin") : vc + "/bin/Hostx64/" + arch;
+  const lib = old ? (cross ? "VC/lib/amd64" : "VC/lib") : vc + "/lib/" + arch;
   const names = ["cl", "link", "lib", "dumpbin", "editbin", arch === "x64" ? "ml64" : "ml", "nmake", "cvtres"];
   return {
     version, arch, sdk, sdkBin, vc, bin, lib,
     vs: old ? "11.0" : "17.0", platform: arch === "x86" ? "Win32" : "x64",
     compiler: old ? "17.00.50727.1" : "19.44.35230",
-    hashes: old ? legacy.hashes : modern.hashes[arch],
-    media: old ? legacy : {
-      digest: modern.digests[arch],
-      catalog: modern.catalog.filter(item => item.arch === "all" || item.arch === arch),
+    hashes: manifest.hashes[arch],
+    media: {
+      url: manifest.url, length: manifest.length, digest: manifest.digests[arch],
+      catalog: manifest.catalog.filter(item => item.arch === "all" || item.arch === arch),
     },
-    layout: new URL(old ? "./v110-x86.txt" : "./v143.txt", import.meta.url),
+    layout: new URL(old ? "./v110-" + arch + ".txt" : "./v143.txt", import.meta.url),
     headers: old ? ["Include/shared", "Include/um", "Include/winrt"]
       : ["ucrt", "shared", "um", "winrt", "cppwinrt"].map(name => "Include/" + sdk + "/" + name),
-    libraries: old ? ["Lib/win8/um/x86"] : ["ucrt", "um"].map(name => "Lib/" + sdk + "/" + name + "/" + arch),
-    tools: new Map([...names.map(name => [name, "vc"]), ["rc", "sdk"], ["mt", "sdk"]]),
+    libraries: old ? ["Lib/win8/um/" + arch] : ["ucrt", "um"].map(name => "Lib/" + sdk + "/" + name + "/" + arch),
+    tools: new Map([...names.map(name => [name, cross && ["nmake", "cvtres"].includes(name) ? "host" : "vc"]), ["rc", "sdk"], ["mt", "sdk"]]),
   };
 }
 
-const versions = new Map([
-  ["v110", [variant("v110", "x86")]],
-  ["v143", [variant("v143", "x64"), variant("v143", "x86")]],
-]);
+const versions = new Map(["v110", "v143"].map(version =>
+  [version, ["x86", "x64"].map(arch => variant(version, arch))]));
 
 export function usage() {
   const list = [...versions.values()].flatMap(variants => variants.map((spec, index) =>
@@ -47,7 +47,8 @@ ${list.join("\n")}
 Examples:
   msvc-runtime v110 cl /c test.cpp
   msvc-runtime v110 link test.obj
-  msvc-runtime v143 --arch x86 cl.exe /EHsc test.cpp
+  msvc-runtime v110 --arch x64 cl /EHsc test.cpp
+  msvc-runtime v143 --arch x64 cl.exe /EHsc test.cpp
   msvc-runtime v143 --arch x64 dumpbin /headers test.exe
   msvc-runtime v143 info
   msvc-runtime v143 -- cmd.exe
@@ -59,7 +60,7 @@ Selection: matching system installation, verified TEMP cache, Microsoft download
 --help and --version work without detecting or downloading tools.
 Windows with x64 host support for v143 and Node.js 22.18+ required.
 Use only under applicable Microsoft Visual Studio and Windows SDK terms.
-The Express 2012 trial lasts 30 days. Reinstalling does not extend it.`;
+v110 downloads use Visual Studio Professional 2012. Reinstalling does not extend a trial.`;
 }
 
 const descriptions = {
@@ -73,6 +74,7 @@ export function toolsetHelp(spec) {
   const { version, arch, sdk, tools } = spec;
   return [
     `MSVC ${version} | ${arch} | Windows SDK ${sdk}`, "",
+    "Default target: x86. Use --arch x64 before the tool for a 64-bit build.", "",
     "Available tools:",
     ...[...tools.keys()].map(name => "  " + (name + ".exe").padEnd(15) + descriptions[name]),
     "", "Warning: To display native help, replace --help with the tool name followed by /?.",
@@ -113,29 +115,50 @@ export function parse([version, ...args]) {
 }
 
 export function executable(spec, { root, sdkRoot }, tool) {
-  const bin = spec.tools.get(tool) === "sdk" ? join(sdkRoot, spec.sdkBin) : join(root, spec.bin);
+  const kind = spec.tools.get(tool);
+  const bin = kind === "sdk" ? join(sdkRoot, spec.sdkBin) : join(root, kind === "host" ? "VC/bin" : spec.bin);
   return join(bin, tool + ".exe");
+}
+
+export function extras(spec, root) {
+  if (spec.version !== "v110") return {};
+  const target = spec.arch === "x64" ? "amd64" : "";
+  const dia = join(root, "DIA SDK");
+  const atl = join(root, "VC/atlmfc");
+  return {
+    dia: { root: dia, include: join(dia, "include"), lib: join(dia, "lib", target),
+      dll: join(dia, "bin", target, "msdia110.dll") },
+    atlmfc: { include: join(atl, "include"), lib: join(atl, "lib", target) },
+  };
 }
 
 export function environment(spec, { root, sdkRoot }, parent = process.env) {
   const vc = join(root, spec.vc);
   const old = spec.version === "v110";
   const bins = [join(root, spec.bin)];
-  if (old) bins.push(join(root, "Common7/IDE"));
+  const { dia, atlmfc } = extras(spec, root);
+  if (old && spec.arch === "x64") bins.push(join(root, "VC/bin"));
+  if (old) bins.push(join(root, "Common7/IDE"), dirname(dia.dll));
   bins.push(join(sdkRoot, spec.sdkBin));
-  const paths = (first, items) => [first, ...items.map(path => join(sdkRoot, path))].join(delimiter);
+  const paths = (first, items) => [...first, ...items.map(path => join(sdkRoot, path))].join(delimiter);
   const env = {};
   let path = "";
   for (const [key, value] of Object.entries(parent)) {
     if (key.toUpperCase() === "PATH") path = value;
-    else if (!/^(include|lib|libpath|vcinstalldir|vsinstalldir|windowssdk.*|visualstudioversion|platform|vctools.*|vscmd_.*|universalcrtsdkdir|ucrtversion|vs110comntools)$/i.test(key))
+    else if (!/^(dia_sdk|include|lib|libpath|vcinstalldir|vsinstalldir|windowssdk.*|visualstudioversion|platform|vctools.*|vscmd_.*|universalcrtsdkdir|ucrtversion|vs110comntools)$/i.test(key))
       env[key] = value;
   }
-  const libs = paths(join(root, spec.lib), spec.libraries);
+  const includes = [join(vc, "include")], libraries = [join(root, spec.lib)];
+  if (old) {
+    includes.push(atlmfc.include, dia.include);
+    libraries.push(atlmfc.lib, dia.lib);
+    env.DIA_SDK = dia.root;
+  }
+  const libs = paths(libraries, spec.libraries);
   return {
     ...env,
     PATH: [...bins, path].filter(Boolean).join(delimiter),
-    INCLUDE: paths(join(vc, "include"), spec.headers), LIB: libs, LIBPATH: libs,
+    INCLUDE: paths(includes, spec.headers), LIB: libs, LIBPATH: libs,
     VCINSTALLDIR: join(root, "VC") + sep, VSINSTALLDIR: join(root, sep),
     WindowsSdkDir: join(sdkRoot, sep), WindowsSDKVersion: spec.sdk + sep,
     VisualStudioVersion: spec.vs, Platform: spec.platform,

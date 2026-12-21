@@ -15,7 +15,7 @@ test("select exactly one variant and stop parsing at the command", () => {
     { spec, reinstall: false, tool: "cl", args });
   assert.deepEqual(parse(["v110", "--reinstall", "--", "cmd.exe", ...args]),
     { spec, reinstall: true, command: "cmd.exe", args });
-  for (const invalid of ["", "cl", "v110", "v111 cl", "v110 --arch x64 cl", "v110 --arch",
+  for (const invalid of ["", "cl", "v110", "v111 cl", "v110 --arch arm64 cl", "v110 --arch",
     "v110 --arch x86 --arch x86 cl", "v110 --", "v110 info foo", "v110 ../cl", "v110 --unknown link"])
     assert.throws(() => parse(invalid.split(" ")));
 });
@@ -33,7 +33,9 @@ test("replace inherited build paths without touching the caller", () => {
   assert.equal(child.Path, undefined);
 });
 
-test("catalog covers each destination once and stays within the pinned ISO", async () => {
+for (const arch of ["x86", "x64"]) test("v110 " + arch + " maps unique files from the Professional ISO", async () => {
+  const { spec } = parse(["v110", "--arch", arch, "info"]);
+  assert.ok(spec.media.url.endsWith("/VS2012_PRO_enu.iso"));
   const groups = mapping(await readFile(spec.layout, "utf8"));
   const paths = new Set();
   assert.equal(groups.size, spec.media.catalog.length);
@@ -46,8 +48,12 @@ test("catalog covers each destination once and stays within the pinned ISO", asy
       paths.add(path.toLowerCase());
     }
   }
-  for (const path of ["vc/bin/cl.exe", "vc/bin/link.exe", "vc/include/iostream", "vc/lib/libcmt.lib",
-    "sdk/include/um/windows.h", "sdk/lib/win8/um/x86/kernel32.lib"]) assert.ok(paths.has(path));
+  const target = arch === "x64" ? "amd64/" : "";
+  for (const path of [spec.bin + "/cl.exe", spec.bin + "/link.exe", "VC/include/iostream",
+    "VC/lib/" + target + "libcmt.lib", "VC/atlmfc/lib/" + target + "atls.lib",
+    "DIA SDK/bin/" + target + "msdia110.dll", "DIA SDK/lib/" + target + "diaguids.lib",
+    "SDK/include/um/windows.h", "SDK/lib/win8/um/" + arch + "/kernel32.lib"])
+    assert.ok(paths.has(path.toLowerCase()), path);
   assert.throws(() => mapping("[1]\nk ../escape"));
 });
 

@@ -7,7 +7,7 @@ import { required, resolveRuntime, system } from "../modules/resolve.js";
 import { environment, executable, parse, usage, toolsetHelp } from "../modules/toolsets.js";
 import { download, mapping } from "../modules/media.js";
 
-const variants = [["v110", "x86"], ["v143", "x64"], ["v143", "x86"]];
+const variants = [["v110", "x86"], ["v110", "x64"], ["v143", "x64"], ["v143", "x86"]];
 const hash = data => createHash("sha256").update(data).digest("hex");
 
 test("toolset help describes the selected architecture and preserves native help flags", () => {
@@ -30,13 +30,13 @@ test("toolset help describes the selected architecture and preserves native help
     assert.deepEqual(parse([...args, "cl", "--help"]).args, ["--help"]);
     assert.deepEqual(parse([...args, "--", "cmd.exe", "/?"]).args, ["/?"]);
   }
-  assert.throws(() => parse(["v110", "--arch", "x64", "--help"]));
+  assert.throws(() => parse(["v110", "--arch", "arm64", "--help"]));
 });
 
 test("help lists exactly the supported variants and tools without resolving them", () => {
   const help = usage();
   assert.equal(parse(["v110", "info"]).spec.arch, "x86");
-  assert.equal(parse(["v143", "info"]).spec.arch, "x64");
+  assert.equal(parse(["v143", "info"]).spec.arch, "x86");
   for (const [version, arch] of variants) {
     const { spec } = parse([version, "--arch", arch, "info"]);
     assert.ok(help.includes(version + " " + arch));
@@ -52,7 +52,7 @@ test("help lists exactly the supported variants and tools without resolving them
     assert.equal(spec.tools.has("ml"), arch === "x86");
   }
   assert.throws(() => parse(["v143", "--arch", "arm64", "cl"]));
-  assert.throws(() => parse(["v143", "ml"]));
+  assert.throws(() => parse(["v143", "ml64"]));
   assert.throws(() => parse(["v110", "ml64"]));
 });
 
@@ -79,6 +79,18 @@ for (const [version, arch] of variants) {
     assert.ok(env.LIB.includes(join(root, spec.lib)));
     assert.ok(env.INCLUDE.includes(join(sdkRoot, spec.headers[0])));
     assert.ok(executable(spec, setup, "rc").startsWith(sdkRoot));
+    if (version === "v110") {
+      const target = arch === "x64" ? "amd64" : "";
+      assert.equal(env.DIA_SDK, join(root, "DIA SDK"));
+      assert.ok(env.INCLUDE.split(";").includes(join(env.DIA_SDK, "include")));
+      assert.ok(env.LIB.split(";").includes(join(env.DIA_SDK, "lib", target)));
+      assert.ok(env.LIB.split(";").includes(join(root, "VC/atlmfc/lib", target)));
+      assert.equal(executable(spec, setup, "nmake"), join(root, "VC/bin/nmake.exe"));
+      const dll = join(env.DIA_SDK, "bin", target, "msdia110.dll");
+      await rm(dll);
+      assert.equal(detect(), undefined);
+      await writeFile(dll, "ok");
+    }
     for (const file of [executable(spec, setup, "cl"), executable(spec, setup, "link")]) {
       await writeFile(file, "different compiler");
       assert.equal(detect(), undefined);
@@ -102,7 +114,7 @@ test("system wins over cache and reinstall bypasses discovery for one call", asy
     const result = await resolveRuntime({ ...request, reinstall }, reinstall ? unexpected : () => undefined,
       async options => {
         assert.equal(options.reinstall, reinstall);
-        assert.ok(options.base.endsWith(join("msvc-runtime", "v143", "x64", "sdk-10.0.26100.0")));
+        assert.ok(options.base.endsWith(join("msvc-runtime", "v143", "x86", "sdk-10.0.26100.0")));
         return "private";
       });
     assert.deepEqual(result, { source: "cache", root: "private", sdkRoot: join("private", "SDK") });

@@ -14,8 +14,9 @@ export function packageFiles() {
     "modules/media.js",
     "modules/resolve.js",
     "modules/toolsets.js",
-    "modules/v110-x86.json",
+    "modules/v110.json",
     "modules/v110-x86.txt",
+    "modules/v110-x64.txt",
     "modules/v143.json",
     "modules/v143.txt",
   ].sort();

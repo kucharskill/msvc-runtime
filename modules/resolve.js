@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, resolve } from "node:path";
 import { ensure } from "./cache.js";
-import { executable } from "./toolsets.js";
+import { executable, extras } from "./toolsets.js";
 
 function query(file, args) {
   try {
@@ -81,12 +81,18 @@ export function required(spec) {
     join(spec.headers.find(path => path.endsWith("/shared")), "winapifamily.h"),
     ...["kernel32.lib", "user32.lib"].map(file => join(spec.libraries.at(-1), file)),
   ];
-  if (!old) {
+  if (old) {
+    const { dia, atlmfc } = extras(spec, "");
+    vc.push(dia.dll, join(dia.lib, "diaguids.lib"), join(dia.include, "dia2.h"),
+      join(dia.include, "cvconst.h"), join(dia.include, "diacreate.h"), join(dia.root, "idl/dia2.idl"),
+      join(atlmfc.include, "atlbase.h"), join(atlmfc.include, "afxwin.h"),
+      join(atlmfc.lib, "atls.lib"), join(atlmfc.lib, "uafxcw.lib"));
+  } else {
     vc.push(join(spec.lib, "libvcruntime.lib"), join(spec.bin, "vcruntime140.dll"));
     sdk.push(join(spec.headers[0], "stdio.h"), join(spec.libraries[0], "libucrt.lib"), join(spec.libraries[0], "ucrt.lib"));
   }
   for (const [name, kind] of spec.tools)
-    (kind === "vc" ? vc : sdk).push(join(kind === "vc" ? spec.bin : spec.sdkBin, name + ".exe"));
+    (kind === "sdk" ? sdk : vc).push(executable(spec, { root: "", sdkRoot: "" }, name));
   return { vc, sdk };
 }
 
@@ -131,9 +137,9 @@ export function details(spec, installation) {
   const { version, arch, sdk, compiler } = spec;
   const { root, sdkRoot } = installation;
   const terms = version === "v110"
-    ? [join(root, "WDExpress/1033/License.htm"), join(root, "Licenses/sdk_license.rtf")]
+    ? [join(root, "professional/1033/License.htm"), join(root, "Licenses/sdk_license.rtf")]
     : ["https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/",
       join(sdkRoot, "Licenses", sdk, "sdk_license.rtf")];
-  return { version, arch, sdk, compiler, ...installation, terms: terms.filter(item => item.startsWith("https:") || existsSync(item)),
+  return { version, arch, sdk, compiler, ...installation, ...extras(spec, root), terms: terms.filter(item => item.startsWith("https:") || existsSync(item)),
     tools: Object.fromEntries([...spec.tools.keys()].map(name => [name, executable(spec, installation, name)])) };
 }

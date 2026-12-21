@@ -37,10 +37,10 @@ try {
   assert.equal(success(cli("--version")), pkg.version);
   const help = success(cli("--help"));
   assert.match(help, /^Usage: msvc-runtime/);
-  for (const entry of ["v110 x86", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
+  for (const entry of ["v110 x86", "v110 x64", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
     assert.ok(help.includes(entry));
-  assert.equal(cli("v110", "--arch", "x64", "cl").status, 1);
-  for (const args of [["v110"], ["v143"], ["v143", "--arch", "x86"]]) {
+  assert.equal(cli("v110", "--arch", "arm64", "cl").status, 1);
+  for (const args of [["v110"], ["v110", "--arch", "x64"], ["v143"], ["v143", "--arch", "x64"]]) {
     const selected = success(cli(...args, "--help"));
     assert.ok(selected.includes("Warning:"));
     assert.ok(selected.includes("  cl /?"));
@@ -56,7 +56,7 @@ try {
   if (process.argv.includes("--live-v143")) {
     const program = join(cwd, "test.exe");
     for (const arch of ["x64", "x86"]) {
-      const args = ["v143", "--arch", arch];
+      const args = arch === "x86" ? ["v143"] : ["v143", "--arch", arch];
       const info = () => JSON.parse(success(cli(...args, "info")));
       const native = info();
       assert.equal(native.arch, arch);
@@ -93,6 +93,20 @@ try {
     }
   }
   if (process.argv.includes("--live")) {
+    const x64 = ["v110", "--arch", "x64"];
+    const target = JSON.parse(success(cli(...x64, "info")));
+    assert.equal(target.arch, "x64");
+    success(cli(...x64, "cl", "/c", "/EHsc", "test.cpp"));
+    success(cli(...x64, "link", "test.obj"));
+    const exe = join(cwd, "test.exe");
+    const machine = path => {
+      const image = readFileSync(path);
+      return image.readUInt16LE(image.readUInt32LE(60) + 4);
+    };
+    assert.equal(machine(exe), 0x8664);
+    assert.equal(success(run(exe, [])), "170050727 8 1");
+    rmSync(exe);
+    console.log("Verified v110 x64 compiler, linker, PE and WinAPI.");
     const compile = cli("v110", "cl", "/c", "/EHsc", "test.cpp");
     success(compile);
     assert.match(compile.stderr + compile.stdout, /17\.00\.50727\.1/);
@@ -108,6 +122,13 @@ try {
     checkProgram();
     const info = () => JSON.parse(success(cli("v110", "info")));
     const old = info();
+    assert.equal(old.arch, "x86");
+    for (const info of [old, target]) {
+      assert.equal(machine(info.dia.dll), info.arch === "x64" ? 0x8664 : 0x14c);
+      for (const file of [join(info.dia.include, "dia2.h"), join(info.dia.lib, "diaguids.lib"),
+        join(info.atlmfc.include, "afxwin.h"), join(info.atlmfc.lib, "atls.lib"), ...Object.values(info.tools)])
+        assert.ok(existsSync(file), file);
+    }
     if (old.source === "cache") {
       assert.equal(dirname(old.root), join(cwd, "msvc-runtime/v110/x86/sdk-8.0"));
       const past = new Date(Date.now() - 7 * 86400000);
@@ -118,6 +139,7 @@ try {
 global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     env.NODE_OPTIONS = '--require="' + block.replaceAll("\\", "/") + '"';
     assert.equal(info().root, old.root);
+    assert.equal(JSON.parse(success(cli(...x64, "info"))).root, target.root);
     const failed = cli("v110", "--reinstall", "info");
     assert.equal(failed.status, 1);
     assert.match(failed.stderr, /network disabled in test/);

@@ -1,0 +1,377 @@
+{
+  "url": "https://download.microsoft.com/download/D/E/8/DE8E42D8-7598-4F4E-93D4-BB011094E2F9/VS2012_PRO_enu.iso",
+  "length": 1541943296,
+  "digests": {
+    "x86": "eba8030cdd5fc6e1f032c21c29c6ccb6151d6149461e34d5ffbb495dcb71a9a0",
+    "x64": "8f9bc859470c4cba8a388876f0fbaa14338d2144ad7b2409b0bb18b0aec09cc5"
+  },
+  "hashes": {
+    "x86": {
+      "cl": "a9b5f9825deac6514ce616f9fd01d1f487a6b8a94ca0503c43cb2d1f2a16e1ec",
+      "link": "efcb69f06b0851121ac1dbc12d08af5a7e20861d4a554b8b5e967ee4213265a3"
+    },
+    "x64": {
+      "cl": "43108abbfd6653cd686fab30be8235a52fbca5e0c889df76e790bb954315f4c3",
+      "link": "efcb69f06b0851121ac1dbc12d08af5a7e20861d4a554b8b5e967ee4213265a3"
+    }
+  },
+  "catalog": [
+    {
+      "name": "packages/Windows_SDK/07a57cdb41ba28cced14005f087267be.cab",
+      "start": 463486976,
+      "size": 67390,
+      "arch": "all",
+      "sha256": "43e8a16d837d35adcfd7472ff4f70743d3abcdcdc2cafa1a78e69f9bc85e72d9"
+    },
+    {
+      "name": "packages/Windows_SDK/2e876dd22fa5e6785f137e3422dd50ec.cab",
+      "start": 473657344,
+      "size": 9264363,
+      "arch": "all",
+      "sha256": "26ec1948fa8e39f8fd5c04a8f45296f83e3396ce9dfd5c2a3291877bc936f54c"
+    },
+    {
+      "name": "packages/Windows_SDK/4fe4c8b88812f5339018c0eef95acdb9.cab",
+      "start": 483346432,
+      "size": 972273,
+      "arch": "all",
+      "sha256": "8a09e2e4f85fad07f57fa00abf08db3820f10c6c9adc45d0703447e9d2246091"
+    },
+    {
+      "name": "packages/Windows_SDK/53174a8154da07099db041b9caffeaee.cab",
+      "start": 484319232,
+      "size": 17290023,
+      "arch": "x86",
+      "sha256": "ea881b8a7c781f420fe5b2592c56d061f58e4a64d24f81b391a16226b70873dd"
+    },
+    {
+      "name": "packages/Windows_SDK/58314d0646d7e1a25e97c902166c3155.cab",
+      "start": 509335552,
+      "size": 18104326,
+      "arch": "x64",
+      "sha256": "831641f46535ce5f0caf07c784f698ae65ec104ab887beb1fd24dc23656109f0"
+    },
+    {
+      "name": "packages/Windows_SDK/766c0ffd568bbb31bf7fb6793383e24a.cab",
+      "start": 548089856,
+      "size": 1756844,
+      "arch": "all",
+      "sha256": "e87aba2b5705c9c06872d0aaab588b8f6bbe0c8b09503b24aec37c7e84cb43b5"
+    },
+    {
+      "name": "packages/Windows_SDK/8125ee239710f33ea485965f76fae646.cab",
+      "start": 550891520,
+      "size": 2765205,
+      "arch": "all",
+      "sha256": "36146653a9aebed4a3a2f030c2f0f7703ff785c867e4e1455b6e05c614f7604d"
+    },
+    {
+      "name": "packages/Windows_SDK/c1c7e442409c0adbf81ae43aa0e4351f.cab",
+      "start": 574246912,
+      "size": 585097,
+      "arch": "all",
+      "sha256": "20d7428ad6b566150e68952ce85f2cc1459655310d67f7c9d7df7ca5eff9e7e2"
+    },
+    {
+      "name": "packages/Windows_SDK/e10768bb6e9d0ea730280336b697da66.cab",
+      "start": 592766976,
+      "size": 2387560,
+      "arch": "x86",
+      "sha256": "63120d48f5d617a7beab826ecaa83a16bb3c321861ec465918bb1956848cb088"
+    },
+    {
+      "name": "packages/Windows_SDK/e3d1b35aecfccda1b4af6fe5988ac4be.cab",
+      "start": 595154944,
+      "size": 8068858,
+      "arch": "all",
+      "sha256": "1cb220e0b87c59f1f1bc168dec8d314e9d3836e52a27831579edeecea6f410cd"
+    },
+    {
+      "name": "packages/Windows_SDK/f9b24c8280986c0683fbceca5326d806.cab",
+      "start": 606580736,
+      "size": 2394596,
+      "arch": "x64",
+      "sha256": "588bae2621421516cff6aa9d53372faf23946704ff898741e45bb442e95370a9"
+    },
+    {
+      "name": "packages/professionallp/cab1.cab",
+      "start": 712955904,
+      "size": 4840606,
+      "arch": "all",
+      "sha256": "c708f2bdb8f5c3194829d134a8f2c66d23b8087a5500e642daf56b3ea1a98594"
+    },
+    {
+      "name": "packages/vcRuntimeMinimum_x86/cab1.cab",
+      "start": 897912832,
+      "size": 809628,
+      "arch": "all",
+      "sha256": "311712000591019600f619210c9a19623586cde6f016ce621d700fe68004f7ed"
+    },
+    {
+      "name": "packages/vc_compilercore/vc_CompilerCore.cab",
+      "start": 898875392,
+      "size": 17879911,
+      "arch": "all",
+      "sha256": "172173622dbc5b216de9136a1ad087a75456b0adf592711917fe47de3ee45c70"
+    },
+    {
+      "name": "packages/vc_compilercoreres/vc_CompilerCoreRes.cab",
+      "start": 917100544,
+      "size": 385492,
+      "arch": "all",
+      "sha256": "ab7820dc9b38100c24cb801a60b16202bc5fc30bc0bf1d017fb6af677ea8297f"
+    },
+    {
+      "name": "packages/vc_librarycore/cab1.cab",
+      "start": 917655552,
+      "size": 4517122,
+      "arch": "all",
+      "sha256": "5e0c824ab89740f7c7df8b5191c807b4cbae279935050f2011db69cec96e2313"
+    },
+    {
+      "name": "packages/vc_librarycore/cab10.cab",
+      "start": 922173440,
+      "size": 10397446,
+      "arch": "x64",
+      "sha256": "028950d722eca2289c435dee51b3e1783b4887f02b1ad56fceab89d1d16a761b"
+    },
+    {
+      "name": "packages/vc_librarycore/cab11.cab",
+      "start": 932571136,
+      "size": 4786760,
+      "arch": "x64",
+      "sha256": "a00c9f33590aabb86c89fda93fb93830b816766590cfbc851c05f638597893d9"
+    },
+    {
+      "name": "packages/vc_librarycore/cab12.cab",
+      "start": 937359360,
+      "size": 3919998,
+      "arch": "x64",
+      "sha256": "79dbb689b312484421c059668e04d39f880106c6ab70466bbcd51ef14f875f1e"
+    },
+    {
+      "name": "packages/vc_librarycore/cab13.cab",
+      "start": 941281280,
+      "size": 5078817,
+      "arch": "x64",
+      "sha256": "73da1dbc22106fc7450fbd3bf56548f673b7426c3a038951375274fc7f085cde"
+    },
+    {
+      "name": "packages/vc_librarycore/cab15.cab",
+      "start": 949954560,
+      "size": 5068331,
+      "arch": "x64",
+      "sha256": "49265928dbbae38b22cef7e5994b12969139ab44186f71b2583c475128584372"
+    },
+    {
+      "name": "packages/vc_librarycore/cab16.cab",
+      "start": 955023360,
+      "size": 8232329,
+      "arch": "x64",
+      "sha256": "088fbd3fd518fb82335df856361d4e553229cb59f1f8dc309d56e8f8ef261948"
+    },
+    {
+      "name": "packages/vc_librarycore/cab17.cab",
+      "start": 963256320,
+      "size": 6653376,
+      "arch": "x64",
+      "sha256": "ad9d69b496c4f1ceaf2eedc7c97ee185032e9d9b8ffd66fb7b3f61af4d81ef3b"
+    },
+    {
+      "name": "packages/vc_librarycore/cab2.cab",
+      "start": 978216960,
+      "size": 3611368,
+      "arch": "x86",
+      "sha256": "01d6aaa1a85930b35d988ec7a2bdb986dfcc4b32b25f3a76533b5a4b8ade2fc7"
+    },
+    {
+      "name": "packages/vc_librarycore/cab3.cab",
+      "start": 1013385216,
+      "size": 3769111,
+      "arch": "x86",
+      "sha256": "b16341db6a06d4baa3683d63382fa00e606192148826e6b6f43eebf05dc93e2e"
+    },
+    {
+      "name": "packages/vc_librarycore/cab4.cab",
+      "start": 1017155584,
+      "size": 2812796,
+      "arch": "x86",
+      "sha256": "f99ee4435f8cabb5ffefe873a1f2b8dde325c1e9af064cd69e8de5ad6877d1eb"
+    },
+    {
+      "name": "packages/vc_librarycore/cab6.cab",
+      "start": 1023498240,
+      "size": 4351216,
+      "arch": "x86",
+      "sha256": "ba5a33dc80e28429fc27ba8cbf25efb3709c49a5698b1833cbc6a64565dbc62a"
+    },
+    {
+      "name": "packages/vc_librarycore/cab7.cab",
+      "start": 1027850240,
+      "size": 3359507,
+      "arch": "all",
+      "sha256": "9b4812f95babd02994c3c0d7bb40bce7cac503130e25ef2ab14b5658e477ee6a"
+    },
+    {
+      "name": "packages/vc_librarycore/cab8.cab",
+      "start": 1031211008,
+      "size": 7995668,
+      "arch": "x86",
+      "sha256": "4876d140c838712569fa80b6b0ca0ea53e94fbad7a552a28dfacf8e1bebaf32a"
+    },
+    {
+      "name": "packages/vc_librarycore/cab9.cab",
+      "start": 1039208448,
+      "size": 10044949,
+      "arch": "x86",
+      "sha256": "97be4fc0550982d69e24f2973f9cf6c3c5725f27cf2d07b248293d679df369b1"
+    },
+    {
+      "name": "packages/vc_libraryextended/cab1.cab",
+      "start": 1049659392,
+      "size": 12505424,
+      "arch": "all",
+      "sha256": "3a16a1003a9fc65b215a2665aa9bda4b3596e2f5787d565974b1acb900b5fc1d"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab1.cab",
+      "start": 1070833664,
+      "size": 3507929,
+      "arch": "all",
+      "sha256": "ab637305f13658db6a4c7e4098c19cf24ee230d46c840d8fdf2122d58365d682"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab10.cab",
+      "start": 1074341888,
+      "size": 9410304,
+      "arch": "x86",
+      "sha256": "7f23958de7250b266a6a10ced639278ee6e34ce769ece6383dbcafd496a5e4b8"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab11.cab",
+      "start": 1083752448,
+      "size": 293445,
+      "arch": "x86",
+      "sha256": "3f1b46be288b3d650fb8e8ea3d88f7e3e008c01356f2bab0f7a26c9570f9b513"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab12.cab",
+      "start": 1084047360,
+      "size": 10136931,
+      "arch": "x86",
+      "sha256": "1443f5414aca520f1ec871145432f3a92ed5f42c8874bb8cecf7084fa68bcc9e"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab13.cab",
+      "start": 1094184960,
+      "size": 9521940,
+      "arch": "x86",
+      "sha256": "0d7336ef7aa86c824f835259c67bd132f71fe5db4db6e0ffeb04141edd621881"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab14.cab",
+      "start": 1103708160,
+      "size": 8766174,
+      "arch": "x86",
+      "sha256": "8c837a3cb644ae5974bf6e634cd3c7c4ee4d169fbbcc39d369903c065bd5ec68"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab15.cab",
+      "start": 1112475648,
+      "size": 15096505,
+      "arch": "x64",
+      "sha256": "a26c498faa68823c8a025fa672afdcbf95db37eab3bac677189309824a84a433"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab16.cab",
+      "start": 1127573504,
+      "size": 11575477,
+      "arch": "x64",
+      "sha256": "a3f1b223afd6aa8619474caf7f0fbec9717bc279892cedb9f1708367ba70ac3d"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab18.cab",
+      "start": 1140983808,
+      "size": 11740084,
+      "arch": "x64",
+      "sha256": "16a84d8842af61efefaa0965371520a8c66344b3bc530e17d0fd031591e1d2f2"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab20.cab",
+      "start": 1161474048,
+      "size": 11455777,
+      "arch": "x64",
+      "sha256": "781993e77cc61c661ae4423160d4b6346c3f274727c10f5faca80f3e037e7393"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab22.cab",
+      "start": 1174759424,
+      "size": 11635472,
+      "arch": "x64",
+      "sha256": "f83958cd053b68a3e34b5cec84e32f09f452face7e2d952259f5349c61ec6265"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab23.cab",
+      "start": 1186396160,
+      "size": 7382115,
+      "arch": "x64",
+      "sha256": "ece490ac3b650732d0947911420b09a313d30ed8d8af6c5f9621e3286de1ff29"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab24.cab",
+      "start": 1193779200,
+      "size": 1864586,
+      "arch": "x64",
+      "sha256": "70d45ec45dcdfadfeb1120772b90623b6508c5c2507c94ab1c31484552f845ca"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab8.cab",
+      "start": 1297233920,
+      "size": 10001077,
+      "arch": "x86",
+      "sha256": "78716293cd2262ada8602f05e7f7736a341406e0f6041af7200dbe71b7d75004"
+    },
+    {
+      "name": "packages/vc_libraryselectablemfc/cab9.cab",
+      "start": 1307236352,
+      "size": 294284,
+      "arch": "x86",
+      "sha256": "315f7773d7619c25ead1d9d1cecfba1b02de092c903453561dd314b52a909a7e"
+    },
+    {
+      "name": "packages/professionalcore/Setup/cab1.cab",
+      "start": 1376739328,
+      "size": 13621893,
+      "arch": "all",
+      "sha256": "e348b2c1226bd34cecd9188e8008c563c0ec17329b8c5b216f385963d75fba1a"
+    },
+    {
+      "name": "packages/professionalcore/Setup/cab12.cab",
+      "start": 1398482944,
+      "size": 11246609,
+      "arch": "x64",
+      "sha256": "cca3a0e7db3beb13d9d5057bd0cbb639aa89ff33030cb290907f1519327e691d"
+    },
+    {
+      "name": "packages/professionalcore/Setup/cab17.cab",
+      "start": 1454374912,
+      "size": 12304305,
+      "arch": "all",
+      "sha256": "31af5aa1cdec105eb739cca03ac1b93755870ada8044ba10073a8f3694fb4fa6"
+    },
+    {
+      "name": "packages/professionalcore/Setup/cab3.cab",
+      "start": 1483188224,
+      "size": 15125069,
+      "arch": "all",
+      "sha256": "e41814a81da1b8634ef548a2adfe0a1f8dacfff0a1d1f2eb0e7019a87ddf02d2"
+    },
+    {
+      "name": "packages/professionalcore/Setup/cab6.cab",
+      "start": 1520478208,
+      "size": 6026168,
+      "arch": "all",
+      "sha256": "ec3e5c73939c84aff56d2f9d7ce6588b73b2ccf4cd9ad40b6e7844683ab7a1b4"
+    }
+  ]
+}
