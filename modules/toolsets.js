@@ -75,7 +75,6 @@ Examples:
 Native help: <id> <tool> /?
 info reports versions, source and paths as JSON. Selection: TEMP cache, system tool, Microsoft download.
 --reinstall forces a fresh download and updates the cache. --help and --version work offline.
-Legacy: v110 or v143 [--arch x86|x64] (default x86).
 Windows, Node.js 22.18+ and applicable Microsoft licenses required. v143 requires an x64 host.
 v110 downloads use Visual Studio Professional 2012. Reinstalling does not extend a trial.`;
 }
@@ -102,37 +101,21 @@ export function toolsetHelp(spec) {
 }
 
 export function parse([selector, ...args]) {
-  const selected = identifiers.get(selector);
-  const version = selected?.version ?? selector;
-  const variants = versions.get(version);
-  if (!variants) throw Error("Expected a supported ID (" + [...identifiers.keys()].join(", ") + "). See --help.");
-  let arch, reinstall = false;
-  while (args.length) {
-    const token = args.shift();
-    if (token === "--arch") {
-      if (selected) throw Error("The ID already specifies the target. Omit --arch.");
-      if (arch !== undefined || !args.length) throw Error("Specify --arch once, followed by an architecture.");
-      arch = args.shift();
-      continue;
-    }
-    if (token === "--reinstall") {
-      if (reinstall) throw Error("Duplicate --reinstall.");
-      reinstall = true;
-      continue;
-    }
-    const spec = selected ?? (arch === undefined ? variants[0] : variants.find(item => item.arch === arch));
-    if (!spec) throw Error("Unsupported architecture for " + version + ": " + arch);
-    if ((token === "--help" || token === "-h") && !args.length) return { spec, help: true };
-    if (token === "--") {
-      if (!args[0]) throw Error("Expected a command after --.");
-      return { spec, reinstall, command: args.shift(), args };
-    }
-    if (token === "info" && !args.length) return { spec, reinstall };
-    const tool = token.toLowerCase().replace(/\.exe$/, "");
-    if (!spec.tools.has(tool)) throw Error("Unknown tool or option: " + token);
-    return { spec, reinstall, tool, args };
+  const spec = identifiers.get(selector);
+  if (!spec) throw Error("Expected a supported ID (" + [...identifiers.keys()].join(", ") + "). See --help.");
+  const reinstall = args[0] === "--reinstall";
+  if (reinstall) args.shift();
+  const token = args.shift();
+  if (!token) throw Error("Expected a tool, info or -- <command>.");
+  if ((token === "--help" || token === "-h") && !args.length) return { spec, help: true };
+  if (token === "--") {
+    if (!args[0]) throw Error("Expected a command after --.");
+    return { spec, reinstall, command: args.shift(), args };
   }
-  throw Error("Expected a tool, info or -- <command>.");
+  if (token === "info" && !args.length) return { spec, reinstall };
+  const tool = token.toLowerCase().replace(/\.exe$/, "");
+  if (!spec.tools.has(tool)) throw Error("Unknown tool or option: " + token);
+  return { spec, reinstall, tool, args };
 }
 
 export function executable(spec, { root, sdkRoot }, tool) {

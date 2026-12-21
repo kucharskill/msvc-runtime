@@ -39,12 +39,14 @@ try {
   assert.ok(help.startsWith("Usage: <id>"));
   for (const entry of ["v110 x86", "v110 x64", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
     assert.ok(help.includes(entry));
-  assert.equal(cli("v110", "--arch", "arm64", "cl").status, 1);
-  for (const args of [["v110"], ["v110", "--arch", "x64"], ["v143"], ["v143", "--arch", "x64"]]) {
-    const selected = success(cli(...args, "--help"));
-    const id = args[0] + (args[2] ?? "x86");
+  assert.doesNotMatch(help, /Legacy:|--arch|default x86/);
+  for (const version of ["v110", "v143"]) {
+    assert.equal(cli(version, "info").status, 1);
+    assert.equal(cli(version, "--arch", "x64", "cl").status, 1);
+  }
+  for (const id of ["v110x86", "v110x64", "v143x86", "v143x64"]) {
     assert.ok(help.includes(id));
-    assert.equal(success(cli(id, "--help")), selected);
+    const selected = success(cli(id, "--help"));
     assert.ok(selected.includes("Warning:"));
     assert.ok(selected.includes("  cl /?"));
     assert.doesNotMatch(selected, /msvc-runtime|chub/);
@@ -113,7 +115,7 @@ try {
     const compile = cli("v110x86", "cl", "/c", "/EHsc", "test.cpp");
     success(compile);
     assert.match(compile.stderr + compile.stdout, /17\.00\.50727\.1/);
-    const link = cli("v110", "link", "test.obj");
+    const link = cli("v110x86", "link", "test.obj");
     success(link);
     assert.match(link.stderr + link.stdout, /11\.00\.50727\.1/);
     const program = join(cwd, "test.exe");
@@ -148,10 +150,10 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     assert.match(failed.stderr, /network disabled in test/);
     assert.equal(info().root, old.root);
     rmSync(program);
-    success(cli("v110", "--arch", "x86", "cl", "/EHsc", "test.cpp"));
+    success(cli("v110x86", "cl", "/EHsc", "test.cpp"));
     checkProgram();
-    assert.equal(cli("v110", "cl", "/c", "missing.cpp").status, 2);
-    assert.equal(cli("v110", "--", "cmd.exe", "/d", "/c", "exit", "37").status, 37);
+    assert.equal(cli("v110x86", "cl", "/c", "missing.cpp").status, 2);
+    assert.equal(cli("v110x86", "--", "cmd.exe", "/d", "/c", "exit", "37").status, 37);
     delete env.NODE_OPTIONS;
     rmSync(program);
     success(cli("v110x86", "--reinstall", "cl", "/EHsc", "test.cpp"));

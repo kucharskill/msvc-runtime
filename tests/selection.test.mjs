@@ -11,17 +11,21 @@ import { download, mapping } from "../modules/media.js";
 const variants = [["v110", "x86"], ["v110", "x64"], ["v143", "x64"], ["v143", "x86"]];
 const hash = data => createHash("sha256").update(data).digest("hex");
 
-test("explicit IDs select the exact legacy variant and forward everything after the tool", () => {
+test("explicit IDs select the exact target and forward everything after the tool", () => {
   const args = ["a b.cpp", "/?", "--reinstall", "--arch", "x64", "--", "", "--help", "info"];
   for (const [version, arch] of variants) {
     const id = version + arch;
-    const legacy = [version, "--arch", arch];
-    const { spec } = parse([...legacy, "info"]);
+    const { spec } = parse([id, "info"]);
+    assert.equal(spec.version, version);
+    assert.equal(spec.arch, arch);
+    for (const action of ["cl", "info", "--help", "--"]) {
+      assert.throws(() => parse([version, action]), /supported ID/);
+      assert.throws(() => parse([version, "--arch", arch, action]), /supported ID/);
+    }
     for (const flags of [[], ["--reinstall"]]) {
       for (const tail of [["info"], ["--", "cmd.exe", ...args], ["--help"],
         ...[...spec.tools.keys()].map(name => [name + ".exe", ...args])]) {
         const result = parse([id, ...flags, ...tail]);
-        assert.deepEqual(result, parse([...legacy, ...flags, ...tail]));
         assert.equal(result.spec, spec);
         if (result.tool) assert.deepEqual(result.args, args);
         if (!result.help) assert.equal(result.reinstall, flags.length > 0);
@@ -65,7 +69,7 @@ test("help lists Professional libraries and download commands only for matching 
 
 test("toolset help describes the selected architecture and preserves native help flags", () => {
   for (const [version, arch] of variants) {
-    const args = [version, "--arch", arch];
+    const args = [version + arch];
     const { spec, help } = parse([...args, "--reinstall", "--help"]);
     assert.equal(help, true);
     const output = toolsetHelp(spec);
@@ -88,16 +92,15 @@ test("toolset help describes the selected architecture and preserves native help
 
 test("help lists exactly the supported variants and tools without resolving them", () => {
   const help = usage();
-  assert.equal(parse(["v110", "info"]).spec.arch, "x86");
-  assert.equal(parse(["v143", "info"]).spec.arch, "x86");
+  assert.doesNotMatch(help, /Legacy:|--arch|default x86/);
   for (const [version, arch] of variants) {
-    const { spec } = parse([version, "--arch", arch, "info"]);
+    const { spec } = parse([version + arch, "info"]);
     assert.ok(help.includes(version + " " + arch));
     assert.ok(help.includes(spec.compiler) && help.includes(spec.sdk));
     for (const name of spec.tools.keys()) {
       assert.ok(help.includes(name + ".exe"));
       const args = ["--help", "--arch", "x86", "--reinstall", "/c"];
-      const cmd = parse([version, "--arch", arch, name + ".exe", ...args]);
+      const cmd = parse([version + arch, name + ".exe", ...args]);
       assert.deepEqual(cmd.args, args);
       assert.equal(cmd.tool, name);
     }
@@ -105,8 +108,8 @@ test("help lists exactly the supported variants and tools without resolving them
     assert.equal(spec.tools.has("ml"), arch === "x86");
   }
   assert.throws(() => parse(["v143", "--arch", "arm64", "cl"]));
-  assert.throws(() => parse(["v143", "ml64"]));
-  assert.throws(() => parse(["v110", "ml64"]));
+  assert.throws(() => parse(["v143x86", "ml64"]));
+  assert.throws(() => parse(["v110x86", "ml64"]));
 });
 
 for (const [version, arch] of variants) {
@@ -115,7 +118,7 @@ for (const [version, arch] of variants) {
     const temp = await mkdtemp(resolve(".tmp", "installed-"));
     t.after(() => rm(temp, { recursive: true, force: true, maxRetries: 5 }));
     const root = join(temp, "VS"), sdkRoot = join(temp, "Kits");
-    const spec = { ...parse([version, "--arch", arch, "info"]).spec, hashes: { cl: hash("ok"), link: hash("ok") } };
+    const spec = { ...parse([version + arch, "info"]).spec, hashes: { cl: hash("ok"), link: hash("ok") } };
     const { vc, sdk } = required(spec, "cl");
     const setup = { root, sdkRoot, source: "system" };
     const detect = (tool = "cl") => system(spec, tool, { vs: [join(temp, "absent"), root], sdk: [sdkRoot] });
@@ -192,7 +195,7 @@ test("a missing system tool populates TEMP and subsequent commands prefer it", a
 
 test("v143 uses pinned Microsoft packages for exactly one target", async () => {
   for (const arch of ["x64", "x86"]) {
-    const { spec } = parse(["v143", "--arch", arch, "info"]);
+    const { spec } = parse(["v143" + arch, "info"]);
     const groups = mapping(await readFile(spec.layout, "utf8"));
     const paths = new Set();
     for (const item of spec.media.catalog) {

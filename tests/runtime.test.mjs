@@ -8,15 +8,15 @@ import { parse, environment } from "../modules/toolsets.js";
 import { ensure, digest } from "../modules/cache.js";
 import { download, mapping } from "../modules/media.js";
 
-const { spec } = parse(["v110", "info"]);
+const { spec } = parse(["v110x86", "info"]);
 test("select exactly one variant and stop parsing at the command", () => {
   const args = ["/c", "a b.cpp", "--arch", "arm", "--reinstall", "--", ""];
-  assert.deepEqual(parse(["v110", "--arch", "x86", "CL.exe", ...args]),
+  assert.deepEqual(parse(["v110x86", "CL.exe", ...args]),
     { spec, reinstall: false, tool: "cl", args });
-  assert.deepEqual(parse(["v110", "--reinstall", "--", "cmd.exe", ...args]),
+  assert.deepEqual(parse(["v110x86", "--reinstall", "--", "cmd.exe", ...args]),
     { spec, reinstall: true, command: "cmd.exe", args });
   for (const invalid of ["", "cl", "v110", "v111 cl", "v110 --arch arm64 cl", "v110 --arch",
-    "v110 --arch x86 --arch x86 cl", "v110 --", "v110 info foo", "v110 ../cl", "v110 --unknown link"])
+    "v110 --arch x86 --arch x86 cl", "v110x86 --", "v110x86 info foo", "v110x86 ../cl", "v110x86 --unknown link"])
     assert.throws(() => parse(invalid.split(" ")));
 });
 
@@ -34,7 +34,7 @@ test("replace inherited build paths without touching the caller", () => {
 });
 
 for (const arch of ["x86", "x64"]) test("v110 " + arch + " maps unique files from the Professional ISO", async () => {
-  const { spec } = parse(["v110", "--arch", arch, "info"]);
+  const { spec } = parse(["v110" + arch, "info"]);
   assert.ok(spec.media.url.endsWith("/VS2012_PRO_enu.iso"));
   const groups = mapping(await readFile(spec.layout, "utf8"));
   const paths = new Set();

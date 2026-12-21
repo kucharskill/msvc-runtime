@@ -20,7 +20,7 @@ async function fixture(t) {
   await writeFile(preload, `
     import { parse } from "${module.href}";
     import { existsSync } from "node:fs";
-    parse(["v110", "info"]).spec.media.digest = "${hash}";
+    parse(["v110x86", "info"]).spec.media.digest = "${hash}";
     global.fetch = () => { throw Error("unexpected request"); };
     if (process.argv.includes("interrupt")) {
       const timer = setInterval(() => {

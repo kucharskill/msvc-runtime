@@ -45,7 +45,7 @@ The program prints `194435230 4 1` for v143 x86. The values identify the compile
 
 Use the same ID for compilation and linking. For 64-bit builds, use `v143x64` or `v110x64` in both commands. The pointer size changes to 8.
 
-Existing scripts can still use `v110` or `v143` with optional `--arch x86` or `--arch x64` (default x86). A combined ID already specifies the target, so omit `--arch`.
+The toolset and architecture are both required. For example, use `v143x86` for a 32-bit build and `v143x64` for a 64-bit build.
 
 ## Commands
 
