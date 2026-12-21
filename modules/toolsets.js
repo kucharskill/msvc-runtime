@@ -59,9 +59,7 @@ const specs = distributions.flatMap(dist => Object.keys(dist.targets).map(arch =
 const identifiers = new Map(specs.map(spec => [spec.version + spec.arch, spec]));
 
 export function versions() {
-  const width = Math.max(...specs.map(spec => spec.compiler.length));
-  return [...identifiers].map(([id, { compiler, sdk }]) =>
-    id + "  MSVC " + compiler.padEnd(width) + "  Windows SDK " + sdk).join("\n");
+  return [...identifiers.keys()].join(", ");
 }
 
 function libraryHelp(targets) {
