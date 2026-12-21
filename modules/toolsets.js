@@ -76,7 +76,7 @@ Native help: <id> <tool> /?
 info reports versions, source and paths as JSON. Selection: TEMP cache, system tool, Microsoft download.
 --reinstall forces a fresh download and updates the cache. --help and --version work offline.
 Windows, Node.js 22.18+ and applicable Microsoft licenses required. v143 requires an x64 host.
-v110 downloads use Visual Studio Professional 2012. Reinstalling does not extend a trial.`;
+v110 downloads use Visual Studio Professional 2012.`;
 }
 
 const descriptions = {
