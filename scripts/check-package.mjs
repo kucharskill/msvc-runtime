@@ -36,12 +36,15 @@ try {
   ]);
   assert.equal(success(cli("--version")), pkg.version);
   const help = success(cli("--help"));
-  assert.match(help, /^Usage: msvc-runtime/);
+  assert.ok(help.startsWith("Usage: <id>"));
   for (const entry of ["v110 x86", "v110 x64", "v143 x64", "v143 x86", "ml64.exe", "dumpbin.exe"])
     assert.ok(help.includes(entry));
   assert.equal(cli("v110", "--arch", "arm64", "cl").status, 1);
   for (const args of [["v110"], ["v110", "--arch", "x64"], ["v143"], ["v143", "--arch", "x64"]]) {
     const selected = success(cli(...args, "--help"));
+    const id = args[0] + (args[2] ?? "x86");
+    assert.ok(help.includes(id));
+    assert.equal(success(cli(id, "--help")), selected);
     assert.ok(selected.includes("Warning:"));
     assert.ok(selected.includes("  cl /?"));
     assert.doesNotMatch(selected, /msvc-runtime|chub/);
@@ -56,7 +59,7 @@ try {
   if (process.argv.includes("--live-v143")) {
     const program = join(cwd, "test.exe");
     for (const arch of ["x64", "x86"]) {
-      const args = arch === "x86" ? ["v143"] : ["v143", "--arch", arch];
+      const args = ["v143" + arch];
       const info = () => JSON.parse(success(cli(...args, "info")));
       const native = info();
       assert.equal(native.arch, arch);
@@ -72,7 +75,7 @@ try {
       check();
       // Hide installed VS instances only from the packed wrapper, keeping the real SDK and OS intact.
       const preload = join(cwd, "no-vs.cjs");
-      writeFileSync(preload, `if (require("node:path").basename(process.argv[1] || "") === "cli.js" && process.argv.includes("v143")) {
+      writeFileSync(preload, `if (require("node:path").basename(process.argv[1] || "") === "cli.js" && process.argv[2] === "${args[0]}") {
         for (const key of ["ProgramFiles(x86)", "ProgramFiles", "ProgramW6432", "VSINSTALLDIR", "VCINSTALLDIR", "VCToolsInstallDir"])
           process.env[key] = process.cwd();
         process.env.PATH = process.env.SystemRoot + "/System32";
@@ -93,7 +96,7 @@ try {
     }
   }
   if (process.argv.includes("--live")) {
-    const x64 = ["v110", "--arch", "x64"];
+    const x64 = ["v110x64"];
     const target = JSON.parse(success(cli(...x64, "info")));
     assert.equal(target.arch, "x64");
     success(cli(...x64, "cl", "/c", "/EHsc", "test.cpp"));
@@ -107,7 +110,7 @@ try {
     assert.equal(success(run(exe, [])), "170050727 8 1");
     rmSync(exe);
     console.log("Verified v110 x64 compiler, linker, PE and WinAPI.");
-    const compile = cli("v110", "cl", "/c", "/EHsc", "test.cpp");
+    const compile = cli("v110x86", "cl", "/c", "/EHsc", "test.cpp");
     success(compile);
     assert.match(compile.stderr + compile.stdout, /17\.00\.50727\.1/);
     const link = cli("v110", "link", "test.obj");
@@ -120,7 +123,7 @@ try {
       assert.equal(success(run(program, [])), "170050727 4 1");
     }
     checkProgram();
-    const info = () => JSON.parse(success(cli("v110", "info")));
+    const info = () => JSON.parse(success(cli("v110x86", "info")));
     const old = info();
     assert.equal(old.arch, "x86");
     for (const info of [old, target]) {
@@ -140,7 +143,7 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     env.NODE_OPTIONS = '--require="' + block.replaceAll("\\", "/") + '"';
     assert.equal(info().root, old.root);
     assert.equal(JSON.parse(success(cli(...x64, "info"))).root, target.root);
-    const failed = cli("v110", "--reinstall", "info");
+    const failed = cli("v110x86", "--reinstall", "info");
     assert.equal(failed.status, 1);
     assert.match(failed.stderr, /network disabled in test/);
     assert.equal(info().root, old.root);
@@ -151,7 +154,7 @@ global.fetch = require("node:net").Socket.prototype.connect = fail;`);
     assert.equal(cli("v110", "--", "cmd.exe", "/d", "/c", "exit", "37").status, 37);
     delete env.NODE_OPTIONS;
     rmSync(program);
-    success(cli("v110", "--reinstall", "cl", "/EHsc", "test.cpp"));
+    success(cli("v110x86", "--reinstall", "cl", "/EHsc", "test.cpp"));
     checkProgram();
     if (old.source === "system") assert.equal(info().root, old.root);
     else assert.notEqual(info().root, old.root);

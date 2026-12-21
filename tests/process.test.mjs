@@ -32,7 +32,7 @@ async function fixture(t) {
     }`);
   function run(code, ...args) {
     const result = spawnSync(process.execPath, [
-      "--import", "./fixture.mjs", resolve("cli.js"), "v110", "--", process.execPath, "-e", code, "--", ...args,
+      "--import", "./fixture.mjs", resolve("cli.js"), "v110x86", "--", process.execPath, "-e", code, "--", ...args,
     ], { cwd, env: { ...process.env, TEMP: cwd, TMP: cwd, TMPDIR: cwd },
       input: "input", encoding: "utf8", timeout: 15000, windowsHide: true });
     if (result.error) throw result.error;

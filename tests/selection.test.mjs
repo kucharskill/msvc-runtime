@@ -10,6 +10,43 @@ import { download, mapping } from "../modules/media.js";
 const variants = [["v110", "x86"], ["v110", "x64"], ["v143", "x64"], ["v143", "x86"]];
 const hash = data => createHash("sha256").update(data).digest("hex");
 
+test("explicit IDs select the exact legacy variant and forward everything after the tool", () => {
+  const args = ["a b.cpp", "/?", "--reinstall", "--arch", "x64", "--", "", "--help", "info"];
+  for (const [version, arch] of variants) {
+    const id = version + arch;
+    const legacy = [version, "--arch", arch];
+    const { spec } = parse([...legacy, "info"]);
+    for (const flags of [[], ["--reinstall"]]) {
+      for (const tail of [["info"], ["--", "cmd.exe", ...args], ["--help"],
+        ...[...spec.tools.keys()].map(name => [name + ".exe", ...args])]) {
+        const result = parse([id, ...flags, ...tail]);
+        assert.deepEqual(result, parse([...legacy, ...flags, ...tail]));
+        assert.equal(result.spec, spec);
+        if (result.tool) assert.deepEqual(result.args, args);
+        if (!result.help) assert.equal(result.reinstall, flags.length > 0);
+      }
+    }
+    for (const tail of [[], ["--"], ["info", "--reinstall"], ["--reinstall", "--reinstall", "cl"],
+      ["--arch", arch, "info"], ["--reinstall", "--arch", "x64", "cl"], [arch === "x86" ? "ml64" : "ml"]])
+      assert.throws(() => parse([id, ...tail]));
+  }
+  for (const id of ["v110x32", "v143arm64", "v142x64", "v143x64x86", "x86", "v110x"])
+    assert.throws(() => parse([id, "info"]));
+});
+
+test("main help preserves the compiler version patterns and lists each tool once", () => {
+  const help = usage();
+  assert.equal(help.match(/^[ \t]*v110[ \t]+x86\b[^|\r\n]*\|[ \t]*MSVC[ \t]+([0-9]+(?:\.[0-9]+)+)[ \t]*\|/m)?.[1], "17.00.50727.1");
+  assert.equal(help.match(/^[ \t]*v143[ \t]+x64\b[^|\r\n]*\|[ \t]*MSVC[ \t]+([0-9]+(?:\.[0-9]+)+)[ \t]*\|/m)?.[1], "19.44.35230");
+  const tools = help.match(/\b\w+\.exe\b/g);
+  assert.equal(new Set(tools).size, tools.length);
+  for (const [version, arch] of variants) {
+    const id = version + arch;
+    const { spec } = parse([id, "info"]);
+    assert.ok(help.includes([version + " " + arch, "MSVC " + spec.compiler, "Windows SDK " + spec.sdk, id].join(" | ")));
+  }
+});
+
 test("toolset help describes the selected architecture and preserves native help flags", () => {
   for (const [version, arch] of variants) {
     const args = [version, "--arch", arch];

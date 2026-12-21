@@ -32,34 +32,37 @@ function variant(version, arch) {
 const versions = new Map(["v110", "v143"].map(version =>
   [version, ["x86", "x64"].map(arch => variant(version, arch))]));
 
-export function usage() {
-  const list = [...versions.values()].flatMap(variants => variants.map((spec, index) =>
-    "  " + spec.version + " " + spec.arch + (index ? "" : " (default)") +
-    " | MSVC " + spec.compiler + " | Windows SDK " + spec.sdk + "\n    " +
-    [...spec.tools.keys()].map(name => name + ".exe").join(" ")));
-  return `Usage: msvc-runtime <version> [--arch x86|x64] [--reinstall] <tool> [args...]
-       msvc-runtime <version> [--arch x86|x64] [--reinstall] info
-       msvc-runtime <version> [--arch x86|x64] [--reinstall] -- <command> [args...]
+const identifiers = new Map([...versions.values()].flat().map(spec => [spec.version + spec.arch, spec]));
 
-Supported versions and executables (independent of local installations):
+export function usage() {
+  const list = [...identifiers].map(([id, spec]) =>
+    "  " + spec.version + " " + spec.arch + " | MSVC " + spec.compiler +
+    " | Windows SDK " + spec.sdk + " | " + id);
+  const specs = [...identifiers.values()];
+  const common = [...specs[0].tools.keys()].filter(name => specs.every(spec => spec.tools.has(name)));
+  return `Usage: <id> [--reinstall] <tool> [args...]
+       <id> [--reinstall] info
+       <id> [--reinstall] -- <command> [args...]
+
+Choose one ID (toolset and target required):
 ${list.join("\n")}
 
-Examples:
-  msvc-runtime v110 cl /c test.cpp
-  msvc-runtime v110 link test.obj
-  msvc-runtime v110 --arch x64 cl /EHsc test.cpp
-  msvc-runtime v143 --arch x64 cl.exe /EHsc test.cpp
-  msvc-runtime v143 --arch x64 dumpbin /headers test.exe
-  msvc-runtime v143 info
-  msvc-runtime v143 -- cmd.exe
+Tools: ${common.map(name => name + ".exe").join(" ")}
+Assembler: ml.exe (x86), ml64.exe (x64). The .exe suffix is optional.
+All arguments after the tool name are passed through unchanged.
 
-The .exe suffix is optional. All arguments after the tool are forwarded.
-info resolves the toolset and reports its source and paths as JSON.
-Selection: matching system installation, verified TEMP cache, Microsoft download.
---reinstall always downloads and uses a fresh private copy for this run.
---help and --version work without detecting or downloading tools.
-Windows with x64 host support for v143 and Node.js 22.18+ required.
-Use only under applicable Microsoft Visual Studio and Windows SDK terms.
+Examples:
+  v143x64 cl main.cpp
+  v110x86 dumpbin /headers app.exe
+  v143x86 info
+  v110x64 --reinstall cl /EHsc main.cpp
+  v143x64 cl /?
+
+Native help: <id> <tool> /?
+info reports versions, source and paths as JSON. Selection: system, TEMP cache, Microsoft download.
+--reinstall forces a fresh download for this run. --help and --version work offline.
+Legacy: v110 or v143 [--arch x86|x64] (default x86).
+Windows, Node.js 22.18+ and applicable Microsoft licenses required. v143 requires an x64 host.
 v110 downloads use Visual Studio Professional 2012. Reinstalling does not extend a trial.`;
 }
 
@@ -74,7 +77,7 @@ export function toolsetHelp(spec) {
   const { version, arch, sdk, tools } = spec;
   return [
     `MSVC ${version} | ${arch} | Windows SDK ${sdk}`, "",
-    "Default target: x86. Use --arch x64 before the tool for a 64-bit build.", "",
+    `Target IDs: ${version}x86, ${version}x64.`, "",
     "Available tools:",
     ...[...tools.keys()].map(name => "  " + (name + ".exe").padEnd(15) + descriptions[name]),
     "", "Warning: To display native help, replace --help with the tool name followed by /?.",
@@ -83,13 +86,16 @@ export function toolsetHelp(spec) {
   ].join("\n");
 }
 
-export function parse([version, ...args]) {
+export function parse([selector, ...args]) {
+  const selected = identifiers.get(selector);
+  const version = selected?.version ?? selector;
   const variants = versions.get(version);
-  if (!variants) throw Error("Expected a supported toolset (" + [...versions.keys()].join(", ") + "). See --help.");
+  if (!variants) throw Error("Expected a supported ID (" + [...identifiers.keys()].join(", ") + "). See --help.");
   let arch, reinstall = false;
   while (args.length) {
     const token = args.shift();
     if (token === "--arch") {
+      if (selected) throw Error("The ID already specifies the target. Omit --arch.");
       if (arch !== undefined || !args.length) throw Error("Specify --arch once, followed by an architecture.");
       arch = args.shift();
       continue;
@@ -99,7 +105,7 @@ export function parse([version, ...args]) {
       reinstall = true;
       continue;
     }
-    const spec = arch === undefined ? variants[0] : variants.find(item => item.arch === arch);
+    const spec = selected ?? (arch === undefined ? variants[0] : variants.find(item => item.arch === arch));
     if (!spec) throw Error("Unsupported architecture for " + version + ": " + arch);
     if ((token === "--help" || token === "-h") && !args.length) return { spec, help: true };
     if (token === "--") {

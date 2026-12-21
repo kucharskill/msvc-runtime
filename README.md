@@ -8,10 +8,10 @@ npx -y --prefer-online msvc-runtime@latest --help
 
 The help lists available toolsets, targets and executables even before you install them.
 
-| Toolset | Compiler | Target | Windows SDK |
+| Toolset | Compiler | Target IDs | Windows SDK |
 | --- | --- | --- | --- |
-| v110 (Visual Studio 2012 Professional) | 17.00.50727.1 | x86 by default, or x64 | 8.0 |
-| v143 (Visual Studio 2022) | 19.44.35230 | x86 by default, or x64 | 10.0.26100.0 |
+| v110 (Visual Studio 2012 Professional) | 17.00.50727.1 | `v110x86`, `v110x64` | 8.0 |
+| v143 (Visual Studio 2022) | 19.44.35230 | `v143x86`, `v143x64` | 10.0.26100.0 |
 
 You need Windows, Node.js 22.18 or later, npm and npx. The v143 tools run on an x64 host for both targets. The v110 tools require x86 application support.
 
@@ -36,14 +36,16 @@ int main() {
 ```
 
 ```powershell
-npx -y --prefer-online msvc-runtime@latest v143 cl /c /EHsc test.cpp
-npx -y --prefer-online msvc-runtime@latest v143 link test.obj
+npx -y --prefer-online msvc-runtime@latest v143x86 cl /c /EHsc test.cpp
+npx -y --prefer-online msvc-runtime@latest v143x86 link test.obj
 .\test.exe
 ```
 
-The program prints `194435230 4 1` for v143 x86. The values identify the compiler build, pointer size and a successful Windows API call. With `v110`, expect `170050727 4 1`.
+The program prints `194435230 4 1` for v143 x86. The values identify the compiler build, pointer size and a successful Windows API call. With `v110x86`, expect `170050727 4 1`.
 
-**Both versions now default to x86.** For a 64-bit program, add `--arch x64` before both `cl` and `link`. The pointer size changes to 8.
+Use the same ID for compilation and linking. For 64-bit builds, use `v143x64` or `v110x64` in both commands. The pointer size changes to 8.
+
+Existing scripts can still use `v110` or `v143` with optional `--arch x86` or `--arch x64` (default x86). A combined ID already specifies the target, so omit `--arch`.
 
 ## Commands
 
@@ -52,11 +54,12 @@ Put wrapper options before the tool name. The `.exe` suffix is optional. All arg
 | Arguments after `msvc-runtime` | Result |
 | --- | --- |
 | `--help` | List all supported toolsets and executables without checking installations or downloading tools. |
-| `v143 info` | Resolve the toolset and print JSON with the source (`system` or `cache`), versions and paths, including executables. |
-| `v143 --arch x64 cl /EHsc test.cpp` | Compile and link for x64. |
-| `v143 dumpbin /headers test.exe` | Inspect the executable. |
-| `v110 --reinstall cl /EHsc test.cpp` | Download and verify a fresh private copy and use it for this build. |
-| `v110 -- cmd.exe` | Open a command prompt configured for v110. Type `exit` to leave. |
+| `v143x64 cl /?` | Show native compiler help. |
+| `v143x64 info` | Resolve the toolset and print JSON with the source (`system` or `cache`), versions and paths, including executables. |
+| `v143x64 cl /EHsc test.cpp` | Compile and link for x64. |
+| `v143x86 dumpbin /headers test.exe` | Inspect the executable. |
+| `v110x64 --reinstall cl /EHsc test.cpp` | Download and verify a fresh private copy and use it for this build. |
+| `v110x86 -- cmd.exe` | Open a command prompt configured for v110. Type `exit` to leave. |
 
 For v110, `info` also reports DIA SDK and ATL/MFC paths. Use `dia.dll` for the target-specific `msdia110.dll`. The CLI sets `DIA_SDK` for the child process and leaves COM registration unchanged.
 
